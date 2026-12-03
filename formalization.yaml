@@ -1,0 +1,365 @@
+version: "v0.4"
+
+project:
+  name: "mathoverflow-504554"
+  description: >-
+    Lean 4 / Mathlib formalization of the companion paper
+    paper/mathoverflow_504554.tex resolving MathOverflow question 504554
+    (John_zyj, December 2, 2025) in the negative and classifying the positive
+    and negative regimes for lexicographically maximal m-element vanishing
+    subsets of n-th roots of unity (6 | n, 2 <= m <= n - 2). Exhibits a
+    23-element set E23 in {0, ..., 133} giving an (n, m) = (210, 187)
+    counterexample with 76 leading ones (versus 69) and an infinite family for
+    all n = 210*d (d >= 1) across 35*d - 16 consecutive odd cardinalities;
+    proves unique continuous [0, 1]^n and discrete optimality for all even
+    n >= 4 and even m, the three-regime optimal odd candidate index and sharp
+    continuous odd prefix ceiling, unique optimality for all 3-smooth orders
+    n = 2^a 3^b, and via radical decimation and self-contained Lam-Leung signed
+    fibers the complete omega(n) <= 4 dichotomy showing odd span < 2*n/3 occurs
+    if and only if supp(n) = {2, 3, 5, 7} (with sharp minimum span 19*n/30 and
+    minimality of n = 210).
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+
+classification:
+  arxiv: ["math.NT", "math.CO"]
+  msc2020: ["11B75", "11C08", "05A05", "11R18"]
+
+sources:
+  - title: "Lexicographically Maximal Vanishing Sums of n-th Roots of Unity and a Sharp Short-Arc Cyclotomic Dichotomy"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/mathoverflow_504554.tex"
+    relationship: "other"
+    note: "Disproof of MathOverflow 504554 at (210, 187) and all n = 210*d, universal continuous and discrete even optimality, three-regime odd candidate analysis and continuous prefix ceiling, complete 3-smooth positive theorem, and omega(n) <= 4 short-arc odd vanishing span dichotomy with sharp (19/30)*n bound, formalized in Lean 4 with companion AMS paper (paper/mathoverflow_504554.tex, paper/mathoverflow_504554.pdf)."
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "Lexicographically maximal vanishing sums of n-th roots of unity"
+    authors:
+      - "John_zyj"
+    id: "https://mathoverflow.net/questions/504554"
+    type: "other"
+    location: "MathOverflow question 504554, https://mathoverflow.net/questions/504554 (December 2, 2025)"
+    relationship: "background"
+    note: "Defines the antipodal-pair and triangle-plus-greedy-antipodal-pairs candidates A*(n, m) for 6 | n and 2 <= m <= n - 2, reports exhaustive verification for n <= 60, and asks whether A*(n, m) is always lexicographically maximal."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "On vanishing sums of roots of unity"
+    authors:
+      - "T. Y. Lam"
+      - "K. H. Leung"
+    id: "https://doi.org/10.1006/jabr.1999.8089"
+    type: "paper"
+    location: "J. Algebra 224 (2000), no. 1, 91-109"
+    relationship: "background"
+    note: "Reference for the cyclotomic tensor-product and minimal-relation structure of vanishing sums of roots of unity."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "The lowest-degree polynomial with nonnegative coefficients divisible by the n-th cyclotomic polynomial"
+    authors:
+      - "J. P. Steinberger"
+    id: "https://doi.org/10.37236/2755"
+    type: "paper"
+    location: "Electron. J. Combin. 19 (2012), no. 4, Paper P1"
+    relationship: "background"
+    note: "Reference for short-arc polynomials with nonnegative coefficients divisible by cyclotomic polynomials."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+
+status:
+  scope: >-
+    Complete proofs of all 44 exported theorems in namespace
+    Mathoverflow504554 covering problem setup and candidate feasibility, the
+    four-term Z[X] certificate for E23, the (210, 187) disproof
+    (mathoverflow_504554) and 210*d infinite families, continuous [0, 1]^n and
+    discrete unique optimality for even m, three-regime odd candidate
+    uniqueness, continuous odd prefix ceiling, m = 3 and m = n - 3 optimality,
+    half-circle odd span barrier, complete 3-smooth unique optimality for
+    n = 2^a 3^b, radical decimation, self-contained two- and three-prime
+    Lam-Leung signed fiber decompositions, the omega(n) <= 4 odd-span
+    dichotomy, sharp (19/30)*n minimum odd span for rad(n) = 210, and
+    minimality of n = 210.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini"
+      framework: "Google DeepMind multi-agent proving harness"
+      tool_setup: >-
+        Gemini multi-agent system performing proof construction, Lean 4
+        formalization against Mathlib, kernel and axiom verification,
+        comparator checking, and AMS paper preparation.
+      scope: >-
+        Four-term E23 counterexample certificate, cosine-hyperplane and
+        3-smooth optimality proofs, Lam-Leung signed fiber and difference-graph
+        dichotomy proofs, Lean 4 formalization in Mathoverflow504554.lean, and
+        companion exposition paper/mathoverflow_504554.tex.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: >-
+    Verified statement fidelity against MathOverflow question 504554 (John_zyj,
+    December 2, 2025), checked zero-sorry and standard-axiom-only compilation
+    under mathlibStandardSet linters, verified Challenge.lean against
+    Solution.lean with comparator across all 44 exported theorems, independently
+    verified the E23 polynomial decomposition, all difference-graph chains, and
+    numerical tables, and checked alignment with paper/mathoverflow_504554.tex.
+
+dependencies:
+  lean: "leanprover/lean4:v4.35.0-rc2"
+  mathlib: "v4.35.0-rc2"
+
+entrypoints:
+  - path: "Mathoverflow504554.lean"
+    description: >-
+      Self-contained formalization of the disproof of MathOverflow 504554,
+      continuous and discrete even optimality, three-regime odd candidate
+      theory, 3-smooth positive theorem, and omega(n) <= 4 short-arc odd
+      vanishing span dichotomy.
+  - path: "Challenge.lean"
+    description: >-
+      Challenge interface containing all 14 public definitions and all 44
+      exported theorem statements for comparator verification.
+  - path: "Solution.lean"
+    description: >-
+      Solution module importing Mathoverflow504554 for kernel-level
+      verification against Challenge.lean via comparator.
+
+alignment:
+  definitions: "matched"
+  statements:
+    - source: "Section 2.1 (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.indLexLt_irrefl"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "Irreflexivity of strict indicator lexicographic order IndLexLt."
+    - source: "Section 2.1 (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.indLexLt_trans"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "Transitivity of strict indicator lexicographic order IndLexLt."
+    - source: "Section 2.1 (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.indLexLe_not_iff_indLexLt"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "Equivalence between negated IndLexLe and reverse IndLexLt."
+    - source: "Section 2.1 (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.indLexLe_total"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "Totality of indicator lexicographic order IndLexLe."
+    - source: "Section 2.1 (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.indLexLe_antisymm"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "Antisymmetry of IndLexLe on subsets of Finset.range n."
+    - source: "Lemma 2.1(1) (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.evenCandidate_isFeasible"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "Feasibility of evenCandidate n m for even n >= 4 and even m in [2, n - 2]."
+    - source: "Lemma 2.1(2) (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.oddCandidate_isFeasible"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "Feasibility of oddCandidate n m k for n = 6q, odd m in [3, n - 3], and k < n/3."
+    - source: "Lemma 2.1(3) (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.oddCandidate_not_range_third_subset"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "Every oddCandidate n m k with 6 | n and k < n/3 omits an element below n/3."
+    - source: "Theorem 1.1(1) (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.card_E23"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "Cardinality |E23| = 23."
+    - source: "Theorem 1.1(1) (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.zero_mem_E23"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "Membership 0 in E23."
+    - source: "Theorem 1.1(1) (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.mem_133_E23"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "Membership 133 in E23."
+    - source: "Theorem 1.1(1) (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.mem_E23_le"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "Upper bound e <= 133 for every e in E23."
+    - source: "Theorem 1.1(1) (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.poly_E23_identity"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "Four-term integer polynomial decomposition of sum_{e in E23} X^e into alternating prime factors."
+    - source: "Theorem 1.1(1) (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.sum_E23_zeta_mul_eq_zero"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "Vanishing sum_{e in E23} zeta(210*d, d*e) = 0 for every d >= 1."
+    - source: "Theorem 1.1(2) (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.counterexample210_isFeasible"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "Feasibility of counterexample210 at (n, m) = (210, 187)."
+    - source: "Theorem 1.1(2) (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.range_76_subset_counterexample210"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "Prefix {0, ..., 75} subset counterexample210 and 76 not in counterexample210."
+    - source: "Theorem 1.1(2) (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.counterexample210_strictly_beats_all"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "Strict lexicographic dominance of counterexample210 over oddCandidate 210 187 k for all k < 70."
+    - source: "Theorem 1.1(3) (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.infinite_family_210_dvd_max_prefix"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "Feasible subset at (210*d, 210*d - 23) with 76*d leading ones beating all odd candidates for every d >= 1."
+    - source: "Theorem 1.1(3) (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.infinite_family_210_dvd_odd_range"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "Feasible counterexamples with 70*d leading ones for all odd m in [140*d + 11, 210*d - 23] and every d >= 1."
+    - source: "Theorem 1.2 (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.evenCandidate_unique_frac_lexMax"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "Unique lexicographic optimality of indVec (evenCandidate n m) over the continuous polytope in [0, 1]^n."
+    - source: "Theorem 1.2 (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.evenCandidate_unique_lexMax"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "Unique discrete lexicographic optimality of evenCandidate n m for all even n >= 4 and even m in [2, n - 2]."
+    - source: "Theorem 1.3(1) (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.oddCandidate_opt_closed_form"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "Closed-form decomposition of oddCandidate (6*q) (2*t + 3) (optTriangleIndex q t) across all three regimes."
+    - source: "Theorem 1.3(1) (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.oddCandidate_opt_leading_ones"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "Exact leading-ones length min(t + 1, 2*q - 1) of the optimal odd candidate."
+    - source: "Theorem 1.3(1) (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.oddCandidate_unique_best_k"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "Strict uniqueness of optTriangleIndex q t among all triangle shifts k < 2*q."
+    - source: "Theorem 1.1(2); MathOverflow question 504554 (disproof) (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.mathoverflow_504554"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "Disproof of the universal lexicographic-optimality conjecture of MathOverflow 504554."
+    - source: "Theorem 1.3(2) (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.odd_frac_prefix_ceiling"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "Continuous [0, 1]^n impossibility of t + 2 leading ones at weight 2*t + 3 for even n >= 6."
+    - source: "Theorem 1.3(2) (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.odd_prefix_exact_le_two_thirds"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "Exact leading-ones prefix optimality t + 1 of the odd candidate for odd m = 2*t + 3 with t <= 2*q - 2."
+    - source: "Theorem 1.3(3) (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.oddCandidate_unique_lexMax_three"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "Unique lexicographic optimality of oddCandidate (6*q) 3 0 at m = 3 for all q >= 1."
+    - source: "Theorem 1.3(3) (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.oddCandidate_unique_lexMax_sub_three"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "Unique lexicographic optimality of oddCandidate (6*q) (6*q - 3) (q - 1) at m = n - 3 for all q >= 2."
+    - source: "Theorem 1.3(4) (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.odd_vanishing_span_gt_half"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "Universal half-circle span inequality 2*(max B - min B) > n for nonempty odd vanishing subsets (n >= 3)."
+    - source: "Lemma 5.1(1) (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.threeSmooth_vanishing_iff_cosets"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "Mod-q coset-slice characterization of vanishing subsets of 3-smooth order 6*q."
+    - source: "Theorem 1.4 (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.threeSmooth_odd_unique_lexMax"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "Unique lexicographic optimality of the odd candidate for all 3-smooth orders n = 2^a 3^b and odd m."
+    - source: "Theorem 1.4 (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.threeSmooth_unique_lexMax"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "Unique lexicographic optimality of A*(n, m) for all n = 2^a 3^b (a, b >= 1) and all m in [2, n - 2]."
+    - source: "Lemma 6.1(2) (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.vanishing_iff_decimated_fibers"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "Radical decimation equivalence splitting vanishing sums of order d*n_0 into d independent residue fibers."
+    - source: "Lemma 6.3(1) (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.lam_leung_signed_two_primes"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "Self-contained signed CRT-fiber decomposition (-1)^k f(k) = u(k mod 3) + v(k mod p) for M = 3*p."
+    - source: "Lemma 6.3(2) (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.lam_leung_signed_three_primes"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "Self-contained signed CRT-fiber decomposition (-1)^k f(k) = U + V + W for M = 3*p*q."
+    - source: "Proposition 6.4(1) (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.odd_vanishing_span_ge_two_thirds_six"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "Sharp lower bound max B - min B >= 4 for nonempty odd vanishing subsets at n_0 = 6."
+    - source: "Proposition 6.4(2) (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.odd_vanishing_span_ge_two_thirds_two_primes"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "Sharp lower bound max B - min B >= 4*p for nonempty odd vanishing subsets at n_0 = 6*p (p >= 5 prime)."
+    - source: "Proposition 6.4(3) (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.odd_vanishing_span_ge_two_thirds_three_primes"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "Sharp lower bound max B - min B >= 4*p*q for nonempty odd vanishing subsets at n_0 = 6*p*q with 5 <= p < q and (p, q) != (5, 7)."
+    - source: "Proposition 6.4(4) (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.odd_vanishing_span_ge_133_210"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "Sharp lower bound max B - min B >= 133 for nonempty odd vanishing subsets at n_0 = 210."
+    - source: "Theorem 1.5(2) (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.odd_vanishing_min_span_rad_210"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "Sharp minimum odd vanishing span 30*(max B - min B) >= 19*n with equality attained when supp(n) = {2, 3, 5, 7}."
+    - source: "Theorem 1.5(1) (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.odd_vanishing_span_dichotomy_le_four_primes"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "For 6 | n with at most four distinct prime factors, an odd vanishing subset of span < 2*n/3 exists iff supp(n) = {2, 3, 5, 7}."
+    - source: "Theorem 1.5(3) (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.odd_prefix_third_barrier_of_ne_rad_210"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "No odd feasible subset contains {0, ..., n/3 - 1} when 6 | n, omega(n) <= 4, and supp(n) != {2, 3, 5, 7}."
+    - source: "Theorem 1.5(3) (paper/mathoverflow_504554.tex)"
+      lean: "Mathoverflow504554.odd_prefix_third_barrier_lt_210"
+      module: "Mathoverflow504554"
+      status: "proved"
+      note: "Minimality of n = 210: no positive multiple n < 210 of 6 admits an odd feasible subset with n/3 leading ones."

@@ -1,0 +1,876 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+
+\numberwithin{equation}{section}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\newcommand{\leandecl}[1]{\texttt{#1}}
+
+\emergencystretch=1.5em
+\raggedbottom
+
+\title[Lexicographically Maximal Vanishing Sums of Roots of Unity]{Lexicographically Maximal Vanishing Sums of \texorpdfstring{$n$}{n}-th Roots of Unity and a Sharp Short-Arc Cyclotomic Dichotomy}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 11B75, 11C08; Secondary 05A05, 11R18}
+\keywords{Vanishing sums of roots of unity, cyclotomic polynomials, lexicographic optimization, asymmetric minimal relations, zero-one polynomials, Lam-Leung theory, short-arc vanishing subsets, MathOverflow 504554}
+
+\begin{document}
+
+\begin{abstract}
+For a positive integer $n$ divisible by $6$, let $\zeta_n = e^{2\pi i / n}$, and for $m \in \{2, \ldots, n - 2\}$ order all $m$-element subsets $A \subseteq \{0, 1, \ldots, n - 1\}$ satisfying $\sum_{k \in A} \zeta_n^k = 0$ lexicographically from left to right by their indicator vectors in $\{0, 1\}^n$ with $1 > 0$. On December 2, 2025, John\_zyj asked whether the greedy antipodal-pair construction $A^{\mathrm{even}}(n, m) = \{0, \ldots, m/2 - 1\} \cup \{n/2, \ldots, n/2 + m/2 - 1\}$ for even $m$, together with the lexicographically maximal equilateral-triangle-plus-greedy-antipodal-pairs subset $A_k(n, m)$ ($0 \le k < n/3$) for odd $m$, attains the lexicographic maximum for every $(n, m)$, having verified the assertion exhaustively for all multiples $n \le 60$ of $6$.
+
+We answer this question in the negative and establish matching positive optimality and short-arc span classification theorems that account for the late onset of failure. An explicit $23$-element set $E_{23} \subseteq \{0, \ldots, 133\}$, certified by a four-term identity in $\mathbb{Z}[X]$, yields an $(n, m) = (210, 187)$ vanishing subset beginning with $76$ consecutive ones (against a universal ceiling of $69$ for $A_k(210, 187)$), and extends for every $n = 210 d$ ($d \ge 1$) to $35 d - 16$ consecutive odd cardinalities $m \in \{140 d + 11, \ldots, 210 d - 23\}$ with up to $(38/105) n$ leading ones. Conversely, we prove that $A^{\mathrm{even}}(n, m)$ is the unique lexicographic maximizer over the full continuous polytope in $[0, 1]^n$ for every even $n \ge 4$ and even $m$; determine the unique three-regime optimal triangle index $k^*(n, m)$, its sharp continuous prefix ceiling for odd $m \le 2n/3 + 1$, unique optimality at $m = 3$ and $m = n - 3$, and the universal odd half-circle barrier $\max B - \min B > n/2$; prove unique optimality of $A^*(n, m)$ for all $3$-smooth orders $n = 2^a 3^b$ and all $m$; and establish via radical decimation and a self-contained signed fiber decomposition that among all multiples $n$ of $6$ with at most four distinct prime factors, an odd vanishing subset of span less than $2n/3$ exists if and only if the squarefree radical of $n$ equals $210$, in which case the exact minimum odd vanishing span is $(19/30) n$. In particular, $n = 210$ is the smallest multiple of $6$ admitting an odd feasible subset with at least $n/3$ leading ones. All results are formally verified in Lean~4.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+\subsection{Problem formulation and historical background}\label{subsec:problem}
+
+Let $n$ be a positive integer and set $\zeta_n := e^{2\pi i / n} \in \mathbb{C}$. A subset $A \subseteq \{0, 1, \ldots, n - 1\}$ is a \emph{vanishing subset} of order $n$ if the associated $\{0, 1\}$-polynomial $P_A(X) = \sum_{k \in A} X^k$ vanishes at $\zeta_n$, or equivalently if the $n$-th cyclotomic polynomial $\Phi_n(X) \in \mathbb{Z}[X]$ divides $P_A(X)$. For a prescribed cardinality $m \in \{2, \ldots, n - 2\}$, let
+
+\[
+\mathcal{F}(n, m) := \Bigl\{ A \subseteq \{0, 1, \ldots, n - 1\} : |A| = m \text{ and } \sum_{k \in A} \zeta_n^k = 0 \Bigr\}
+\]
+
+denote the family of feasible vanishing subsets, and associate to each $A \subseteq \{0, 1, \ldots, n - 1\}$ its indicator vector $\mathbf{a}(A) = (a_0, a_1, \ldots, a_{n - 1}) \in \{0, 1\}^n$ with $a_k = \mathbf{1}_{k \in A}$. Endow $\{0, 1\}^n$ with the standard left-to-right lexicographic total order $\preceq_{\mathrm{lex}}$ in which $1 > 0$: for $A, B \subseteq \{0, 1, \ldots, n - 1\}$, one writes $A \prec_{\mathrm{lex}} B$ if there exists $j \in \{0, \ldots, n - 1\}$ such that $i \in A \iff i \in B$ for every $0 \le i < j$, while $j \notin A$ and $j \in B$; and $A \preceq_{\mathrm{lex}} B$ if $A = B$ or $A \prec_{\mathrm{lex}} B$.
+
+When $6 \mid n$, the family $\mathcal{F}(n, m)$ is nonempty for every $m \in \{2, \ldots, n - 2\}$, because any such $m$ can be assembled from pairwise disjoint \emph{antipodal pairs} (digons)
+
+\[
+P_i := \{i, i + n/2\} \qquad (0 \le i < n/2)
+\]
+
+together with, when $m$ is odd, a single \emph{equilateral triangle}
+
+\[
+T_k := \{k, k + n/3, k + 2n/3\} \qquad (0 \le k < n/3).
+\]
+
+In MathOverflow question 504554 (posted on December 2, 2025, under the title \emph{Lexicographically maximal vanishing sums of $n$-th roots of unity})~\cite{Joh25}, John\_zyj introduced a natural candidate $A^*(n, m) \in \mathcal{F}(n, m)$ built solely from these two minimal symmetric configurations:
+
+\begin{itemize}[leftmargin=1.8em]
+
+\item \emph{Even cardinality.} When $m = 2t$ is even ($1 \le t \le n/2 - 1$), define
+
+\[
+A^{\mathrm{even}}(n, m) := \{0, 1, \ldots, t - 1\} \cup \{n/2, n/2 + 1, \ldots, n/2 + t - 1\},
+\]
+
+the union of the first $t$ antipodal pairs $P_0, P_1, \ldots, P_{t - 1}$.
+
+\item \emph{Odd cardinality.} When $m = 2t + 3$ is odd ($0 \le t \le n/2 - 3$), for each $k \in \{0, 1, \ldots, n/3 - 1\}$ construct $A_k(n, m)$ by initializing the set to $T_k = \{k, k + n/3, k + 2n/3\}$, scanning $i = 0, 1, \ldots, n/2 - 1$ in increasing order, adding both elements of $P_i = \{i, i + n/2\}$ whenever $P_i$ is disjoint from the current set, and stopping once exactly $t$ pairs have been added. Since $T_k$ occupies three distinct residue classes modulo $n/2$, there remain $n/2 - 3 \ge t$ available pairs, so $|A_k(n, m)| = 2t + 3 = m$ and $A_k(n, m) \in \mathcal{F}(n, m)$. Set $A^*(n, m)$ equal to $A^{\mathrm{even}}(n, m)$ for even $m$, and equal to any $\preceq_{\mathrm{lex}}$-maximal member among $\{A_k(n, m) : 0 \le k < n/3\}$ for odd $m$.
+
+\end{itemize}
+
+John\_zyj reported exhaustive computational verification that $A^*(n, m)$ is $\preceq_{\mathrm{lex}}$-maximal in $\mathcal{F}(n, m)$ for every multiple $n \le 60$ of $6$ and every $m \in \{2, \ldots, n - 2\}$, and asked whether $A^*(n, m)$ is lexicographically maximal in $\mathcal{F}(n, m)$ for every positive multiple $n$ of $6$ and every $m \in \{2, \ldots, n - 2\}$~\cite{Joh25}.
+
+The algebraic structure of vanishing sums of roots of unity is a classical subject initiated by de Bruijn~\cite{deB53}, Schoenberg~\cite{Sch64}, and Mann~\cite{Man65}, developed systematically by Conway and Jones~\cite{CJ76}, Myerson~\cite{Mye86}, Bosma~\cite{Bos90}, Poonen and Rubinstein~\cite{PR98}, and Lam and Leung~\cite{LL00}, and refined for large coefficients, distinct roots, and short arcs by Steinberger~\cite{Ste08,Ste12} and Sivek~\cite{Siv10}. By Schoenberg~\cite{Sch64} and Lam and Leung~\cite{LL00}, every vanishing sum of $n$-th roots of unity with integer coefficients lies in the $\mathbb{Z}$-span of rotated prime-order regular $p$-gons for primes $p \mid n$; however, when coefficients are constrained to be nonnegative (or restricted to $\{0, 1\}$), \emph{asymmetric} indecomposable vanishing sums arise whenever $n$ is divisible by at least three distinct primes. The familiar asymmetric relation $-\zeta_{30}^0 + (\zeta_{30}^6 + \cdots) = 0$ built from a regular pentagon and a negated regular triangle yields a $6$-element vanishing subset at $n = 30$ (such as $\{5, 6, 12, 18, 24, 25\}$, of even cardinality $6$ and arc span $20 = 2n/3$), while Sivek~\cite{Siv10} used such relations to determine all feasible subset cardinalities $|A|$ for general $n$, and Steinberger~\cite{Ste12} studied the lowest degree of a nonzero polynomial in $\mathbb{R}_{\ge 0}[X]$ divisible by $\Phi_n(X)$ (which is trivially $n/2$ for every even $n$, realized by $1 + X^{n/2}$).
+
+What governs lexicographic maximization at odd cardinality $m$ is a genuinely different phenomenon that is invisible for $\omega(n) \le 3$ and for all $n < 210$. By complementation $B = \{0, 1, \ldots, n - 1\} \setminus A$ (using $\sum_{k = 0}^{n - 1} \zeta_n^k = 0$), placing $r$ consecutive leading ones $\{0, 1, \ldots, r - 1\} \subseteq A$ at odd cardinality $m$ is equivalent to finding a nonempty \emph{odd-cardinality} vanishing subset $B \subseteq \{r, r + 1, \ldots, n - 1\}$, which forces the linear exponent span
+
+\[
+\mathrm{span}(B) := \max B - \min B \le n - 1 - r.
+\]
+
+Every odd candidate $A_k(n, m)$ omits at least one element of $\{0, 1, \ldots, n/3 - 1\}$ (its leading-ones run never exceeds $n/3 - 1$), mirroring the equilateral-triangle span $\mathrm{span}(T_k) = 2n/3$. Breaching the $n/3$ leading-ones barrier therefore requires an odd-cardinality $\{0, 1\}$-multiple of $\Phi_n(X)$ of degree strictly less than $2n/3$. Although three distinct prime factors ($2, 3, p$ with $p \ge 5$) already produce asymmetric minimal vanishing sums~\cite{CJ76,LL00,PR98}, none of them has odd cardinality and span below $2n/3$. Only at four prime factors---and, among $\omega(n) = 4$ orders, solely at the \emph{unique} four-prime radical $\mathrm{rad}(n) = 2 \cdot 3 \cdot 5 \cdot 7 = 210$---do the prime cycles for $2, 3, 5, 7$ interfere constructively on a short arc to compress an odd $\{0, 1\}$-vanishing sum below $2n/3$, down to the sharp threshold $(19/30) n$.
+
+\subsection{Summary of main theorems}\label{subsec:main}
+
+We resolve the question of~\cite{Joh25} completely and prove five interconnected theorems giving both the negative answer and a sharp structural delineation between the positive and negative regimes.
+
+\begin{theorem}[Disproof and $210 \mid n$ family]\label{thm:disproof}
+
+Define the $23$-element set
+
+\begin{multline*}
+E_{23} := \{0, 2, 3, 4, 5, 7, 8, 9, 11, 34, 41, 73, \\
+92, 95, 99, 122, 124, 125, 126, 128, 129, 131, 133\}.
+\end{multline*}
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+
+\item The polynomial $P_{23}(X) := \sum_{e \in E_{23}} X^e \in \mathbb{Z}[X]$ satisfies $\sum_{e \in E_{23}} \zeta_{210 d}^{d e} = 0$ for every integer $d \ge 1$, via an explicit four-term decomposition into alternating prime-order factors in $\mathbb{Z}[X]$.
+
+\item At $(n, m) = (210, 187)$, the subset $A_{210} := \{0, \ldots, 209\} \setminus (76 + E_{23})$ lies in $\mathcal{F}(210, 187)$, satisfies $\{0, 1, \ldots, 75\} \subseteq A_{210}$ and $76 \notin A_{210}$ ($76$ consecutive leading ones), and obeys $A_k(210, 187) \prec_{\mathrm{lex}} A_{210}$ for every $0 \le k < 70$ (with first differing coordinate $j = 69$ against the unique candidate maximizer $A^*(210, 187) = A_{34}(210, 187)$). Consequently, the conjecture of~\cite{Joh25} is false.
+
+\item For every integer $d \ge 1$ and $n = 210 d$: at $m = 210 d - 23$, the set $\{0, \ldots, 210 d - 1\} \setminus \{76 d + d e : e \in E_{23}\}$ lies in $\mathcal{F}(n, m)$, begins with $76 d = (38/105) n$ consecutive leading ones (exceeding $A^*(n, m)$'s run $70 d - 1 = n/3 - 1$ by $6 d + 1$), and strictly beats every $A_k(n, m)$ ($0 \le k < 70 d$). Moreover, for every one of the $35 d - 16$ consecutive odd cardinalities
+
+\[
+m \in \{140 d + 11, 140 d + 13, \ldots, 210 d - 23\}
+\]
+
+(all $19$ odd cardinalities $m \in \{151, 153, \ldots, 187\}$ when $n = 210$), there exists $A \in \mathcal{F}(210 d, m)$ with $\{0, 1, \ldots, 70 d - 1\} \subseteq A$ and $A_k(210 d, m) \prec_{\mathrm{lex}} A$ for all $0 \le k < 70 d$.
+
+\end{enumerate}
+
+\end{theorem}
+
+\begin{theorem}[Continuous and discrete even optimality]\label{thm:even}
+
+Let $n \ge 4$ be any even integer (without requiring $3 \mid n$) and let $m \in \{2, \ldots, n - 2\}$ be even. Consider the continuous feasible polytope
+
+\[
+\mathcal{F}_{[0, 1]}(n, w) := \Bigl\{ a = (a_0, \ldots, a_{n - 1}) \in [0, 1]^n : \sum_{k = 0}^{n - 1} a_k = w \text{ and } \sum_{k = 0}^{n - 1} a_k \zeta_n^k = 0 \Bigr\}.
+\]
+
+Then the indicator vector $\mathbf{a}(A^{\mathrm{even}}(n, m))$ is the unique lexicographically maximal element of $\mathcal{F}_{[0, 1]}(n, m)$. In particular, $A^{\mathrm{even}}(n, m)$ is the unique $\preceq_{\mathrm{lex}}$-maximal element of $\mathcal{F}(n, m)$.
+
+\end{theorem}
+
+Thus the conjecture of~\cite{Joh25} holds unconditionally for all even cardinalities $m$ and all even orders $n \ge 4$; counterexamples can occur only when $m$ is odd.
+
+\begin{theorem}[Odd candidate regimes, prefix ceiling, and barriers]\label{thm:odd}
+
+\leavevmode
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+
+\item For every $n = 6q$ ($q \ge 1$) and every odd $m = 2t + 3$ ($0 \le t \le 3q - 3$), the candidate family $\{A_k(n, m) : 0 \le k < 2q\}$ has a unique strict lexicographic maximizer $A^*(n, m) = A_{k^*(q, t)}(n, m)$, achieved at
+
+\[
+k^*(q, t) = \begin{cases} 0, & 0 \le t < q \quad (\text{Regime I: } 3 \le m \le n/3 + 1), \\ t - q + 1, & q \le t \le 2q - 2 \quad (\text{Regime II: } n/3 + 3 \le m \le 2n/3 - 1), \\ q - 1, & 2q - 1 \le t \le 3q - 3 \quad (\text{Regime III: } 2n/3 + 1 \le m \le n - 3). \end{cases}
+\]
+
+Its exact initial run of consecutive ones has length $L^*(q, t) = \min(t + 1, 2q - 1)$: one has $\{0, \ldots, L^*(q, t) - 1\} \subseteq A^*(n, m)$ and $L^*(q, t) \notin A^*(n, m)$.
+2. For every even $n \ge 6$, every $0 \le t \le n/2 - 3$, and every $a \in \mathcal{F}_{[0, 1]}(n, 2t + 3)$, it is impossible that $a_0 = a_1 = \cdots = a_{t + 1} = 1$. Hence for every $n = 6q$ and every odd $m = 2t + 3$ with $t \le 2q - 2$ (and also at $t = 2q - 1$ for discrete subsets whenever the $n/3$ prefix barrier holds), $A^*(n, m)$ achieves the exact maximum leading-ones prefix length $t + 1 = (m - 1)/2$ over both $\mathcal{F}(n, m)$ and $\mathcal{F}_{[0, 1]}(n, m)$.
+3. For every $n = 6q$ ($q \ge 1$), $A^*(n, 3) = A_0(n, 3) = \{0, 2q, 4q\}$ is the unique $\preceq_{\mathrm{lex}}$-maximal element of $\mathcal{F}(n, 3)$; and for every $n = 6q$ with $q \ge 2$ ($n \ge 12$), $A^*(n, n - 3) = A_{q - 1}(n, n - 3) = \{0, \ldots, 6q - 1\} \setminus \{2q - 1, 4q - 1, 6q - 1\}$ is the unique $\preceq_{\mathrm{lex}}$-maximal element of $\mathcal{F}(n, n - 3)$.
+4. For every integer $n \ge 3$ and every nonempty odd-cardinality vanishing subset $B \subseteq \{0, \ldots, n - 1\}$, one has $2(\max B - \min B) > n$. By complementation, every odd feasible $A \in \mathcal{F}(n, m)$ omits an element of $\{0, 1, \ldots, \lceil n/2 \rceil - 1\}$, so the leading-ones length of any odd feasible subset is strictly less than $n/2$.
+
+\end{enumerate}
+
+\end{theorem}
+
+\begin{theorem}[$3$-smooth positive theorem]\label{thm:smooth}
+
+For every integer $n = 2^a 3^b$ with $a \ge 1$ and $b \ge 1$, and every $m \in \{2, \ldots, n - 2\}$ (both even and odd, across all three regimes), the candidate $A^*(n, m)$ is the unique $\preceq_{\mathrm{lex}}$-maximal element of $\mathcal{F}(n, m)$.
+
+\end{theorem}
+
+\begin{theorem}[$\omega(n) \le 4$ dichotomy and $(19/30) n$ span]\label{thm:dichotomy}
+
+Let $n$ be a positive integer divisible by $6$ having at most four distinct prime factors ($\omega(n) \le 4$), and denote by $\mathrm{supp}(n)$ its set of prime divisors.
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+
+\item There exists a nonempty odd-cardinality subset $B \subseteq \{0, 1, \ldots, n - 1\}$ with $\sum_{k \in B} \zeta_n^k = 0$ and $3(\max B - \min B) < 2n$ if and only if $\mathrm{supp}(n) = \{2, 3, 5, 7\}$ (that is, $n = 2^a 3^b 5^c 7^e$ with $a, b, c, e \ge 1$).
+
+\item Whenever $\mathrm{supp}(n) = \{2, 3, 5, 7\}$, every nonempty odd-cardinality vanishing subset $B \subseteq \{0, 1, \ldots, n - 1\}$ satisfies
+
+\[
+30(\max B - \min B) \ge 19 n,
+\]
+
+and equality $30(\max B - \min B) = 19 n$ is attained by the $23$-element dilated set $B = \{(n/210) e : e \in E_{23}\}$. When $\omega(n) \le 4$ and $\mathrm{supp}(n) \ne \{2, 3, 5, 7\}$, the exact minimum span is $2n/3$, attained by $T_0 = \{0, n/3, 2n/3\}$.
+3. Consequently, for every multiple $n$ of $6$ with $\omega(n) \le 4$ and $\mathrm{supp}(n) \ne \{2, 3, 5, 7\}$---and in particular for all $34$ positive multiples $n \in \{6, 12, \ldots, 204\}$ of $6$ strictly below $210$---and every odd $m \in \{2, \ldots, n - 2\}$, no $A \in \mathcal{F}(n, m)$ contains $\{0, 1, \ldots, n/3 - 1\}$. Thus $n = 210$ is the strictly smallest multiple of $6$ breaching the $n/3$ leading-ones barrier.
+
+\end{enumerate}
+
+\end{theorem}
+
+Notice the sharp non-monotonicity established by Theorem~\ref{thm:dichotomy}(1): replacing $(p, q) = (5, 7)$ ($n = 210$) by \emph{any} other prime pair $5 \le p < q$---whether $(5, 11)$ ($n = 330$), $(5, 13)$ ($n = 390$), $(5, q)$ with $q \ge 17$, or any $(p, q)$ with $7 \le p < q$ (such as $n = 462, 546, 858$)---completely restores the $2n/3$ equilateral-triangle barrier, not only at $n = 6pq$ itself but at all prime-power multiples $n = 2^a 3^b p^c q^e$.
+
+The remainder of the paper is organized as follows. Section~\ref{sec:disproof} establishes basic properties of $\zeta_n$, the indicator lexicographic order, the greedy candidates, and the proof of Theorem~\ref{thm:disproof}. Section~\ref{sec:even} proves Theorem~\ref{thm:even} via a calibrated cosine supporting hyperplane on $[0, 1]^n$. Section~\ref{sec:odd} proves all four parts of Theorem~\ref{thm:odd}. Section~\ref{sec:smooth} proves Theorem~\ref{thm:smooth} via reduction modulo $\Phi_{6q}(X) = X^{2q} - X^q + 1$ and exact budget saturation across the ten valid $\mathbb{Z}/6\mathbb{Z}$-slice patterns. Section~\ref{sec:dichotomy} develops radical decimation and gives a self-contained proof of the Lam--Leung signed fiber decomposition for two and three odd primes, culminating in the signed difference-graph proof of Theorem~\ref{thm:dichotomy} (including a completely hand-checkable proof of the sharp lower bound $\mathrm{span}(B) \ge 133$ at $n = 210$). Section~\ref{sec:lean} summarizes the companion Lean 4 verification and numerical data (Tables~\ref{tab:family} and~\ref{tab:span}).
+
+\section{Candidate Constructions and the \texorpdfstring{$210 \mid n$}{210 | n} Disproof}\label{sec:disproof}
+
+\subsection{Elementary identities and feasibility of \texorpdfstring{$A^{\mathrm{even}}$}{A-even} and \texorpdfstring{$A_k$}{Ak}}\label{subsec:cand}
+
+For positive integers $n$ and nonnegative integers $k$, recall $\zeta_n^k = \exp(2\pi i k / n)$. Standard properties of the complex exponential give:
+
+\begin{itemize}[leftmargin=1.8em]
+
+\item $\zeta_n^0 = 1$, $\zeta_n^{a + b} = \zeta_n^a \zeta_n^b$, $\zeta_{d n}^{d k} = \zeta_n^k$ for $d \ge 1$, and $\zeta_n^n = 1$, with $\zeta_n^k \ne 1$ for $0 < k < n$ (so $\zeta_n$ is a primitive $n$-th root of unity).
+
+\item When $n = 2M$ is even ($M \ge 1$), $\zeta_{2M}^M = e^{\pi i} = -1$ and hence $\zeta_{2M}^{k + M} = -\zeta_{2M}^k$ for all $k \ge 0$, so every antipodal pair $P_i = \{i, i + M\}$ satisfies $\zeta_{2M}^i + \zeta_{2M}^{i + M} = 0$.
+
+\item For $n \ge 2$, $(\zeta_n - 1) \sum_{k = 0}^{n - 1} \zeta_n^k = \zeta_n^n - 1 = 0$ with $\zeta_n \ne 1$, whence $\sum_{k = 0}^{n - 1} \zeta_n^k = 0$. Consequently, if $B \subseteq \{0, \ldots, n - 1\}$ satisfies $\sum_{k \in B} \zeta_n^k = 0$, then its complement $A = \{0, \ldots, n - 1\} \setminus B$ also satisfies $\sum_{k \in A} \zeta_n^k = 0$ and has cardinality $n - |B|$.
+
+\item When $n = 3r$ ($r \ge 1$), $\zeta_{3r}^k + \zeta_{3r}^{k + r} + \zeta_{3r}^{k + 2r} = \zeta_{3r}^k (1 + \zeta_3 + \zeta_3^2) = 0$.
+
+\item \emph{Alternating odd-prime cycle identity.} When $n = 2M$ and $M = p s$ with $p \ge 3$ odd and $s \ge 1$, set $w := -\zeta_{2M}^s$. Then $w^p = (-1)^p \zeta_{2M}^{p s} = (-1)(-1) = 1$, while $w \ne 1$ because $w = 1$ would give $\zeta_{2M}^s = -1$ and hence $\zeta_{2M}^{2s} = 1$, contradicting $0 < 2s < 2p s = 2M$ (since $p \ge 3$). Therefore
+
+\[
+\sum_{j = 0}^{p - 1} (-1)^j \zeta_{2M}^{j s} = \sum_{j = 0}^{p - 1} w^j = \frac{w^p - 1}{w - 1} = 0.
+\]
+
+\end{itemize}
+
+The relation $\prec_{\mathrm{lex}}$ is irreflexive and transitive, $\neg(A \preceq_{\mathrm{lex}} B) \iff B \prec_{\mathrm{lex}} A$ (taking the least $j < n$ where membership differs), and $\preceq_{\mathrm{lex}}$ is a total order on subsets of $\{0, \ldots, n - 1\}$. In particular, if $j < n$, $j \notin A$, and $\{0, 1, \ldots, j\} \subseteq B$, then choosing the smallest $r \le j$ with $r \notin A$ gives $i \in A \iff i \in B$ (both true) for all $i < r$, with $r \notin A$ and $r \in B$, proving $A \prec_{\mathrm{lex}} B$.
+
+\begin{lemma}[Feasibility and pair structure]\label{lem:cand}
+
+\leavevmode
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+
+\item For every even $n = 2M \ge 4$ and even $m = 2t \in \{2, \ldots, n - 2\}$, $A^{\mathrm{even}}(n, m) \in \mathcal{F}(n, m)$.
+
+\item Let $n = 6q$ ($q \ge 1$), $0 \le k < 2q$, and define the two secondary blocked indices in $\{0, \ldots, 3q - 1\}$:
+
+\[
+b_1(k) := \begin{cases} k + q, & k < q, \\ k - q, & q \le k < 2q, \end{cases} \qquad b_2(k) := \begin{cases} k + 2q, & k < q, \\ k + q, & q \le k < 2q. \end{cases}
+\]
+
+Then $k, b_1(k), b_2(k)$ are three distinct elements of $\{0, \ldots, 3q - 1\}$, and for $0 \le i < 3q$, the pair $P_i = \{i, i + 3q\}$ is disjoint from $T_k = \{k, k + 2q, k + 4q\}$ if and only if $i \in \mathrm{Free}(q, k) := \{0, \ldots, 3q - 1\} \setminus \{k, b_1(k), b_2(k)\}$. Hence $|\mathrm{Free}(q, k)| = 3q - 3$, and for every $0 \le t \le 3q - 3$ ($m = 2t + 3 \in \{3, \ldots, n - 3\}$), letting $P$ denote the $t$ smallest elements of $\mathrm{Free}(q, k)$, one has
+
+\[
+A_k(6q, 2t + 3) = T_k \cup P \cup (P + 3q) \in \mathcal{F}(6q, 2t + 3).
+\]
+
+\item For every $n = 6q$ ($q \ge 1$), every $m$, and every $0 \le k < 2q$, the index $b_1(k)$ satisfies $b_1(k) < 2q = n/3$ and $b_1(k) \notin A_k(n, m)$.
+
+\end{enumerate}
+
+\end{lemma}
+
+\begin{proof}
+
+(1) Since $1 \le t \le M - 1$, $\{0, \ldots, t - 1\}$ and $\{M, \ldots, M + t - 1\}$ are disjoint subsets of $\{0, \ldots, 2M - 1\}$ of size $t$, and $\sum_{k = 0}^{t - 1} (\zeta_{2M}^k + \zeta_{2M}^{k + M}) = 0$.
+
+(2) When $k < q$, the three elements of $T_k$ are $k \in [0, q)$, $k + 2q \in [2q, 3q)$, and $k + 4q = (k + q) + 3q$ with $k + q \in [q, 2q)$, whose projections modulo $3q$ are the three distinct indices $k, k + q = b_1(k), k + 2q = b_2(k)$. When $q \le k < 2q$, the three elements of $T_k$ are $k \in [q, 2q)$, $k + 2q = (k - q) + 3q$ with $k - q \in [0, q)$, and $k + 4q = (k + q) + 3q$ with $k + q \in [2q, 3q)$, whose projections modulo $3q$ are the three distinct indices $k - q = b_1(k), k, k + q = b_2(k)$. Inserting a pair $P_a = \{a, a + 3q\}$ with $a < i < 3q$ never changes whether $P_i$ meets the current set, because $i, i + 3q \notin \{a, a + 3q\}$. A straightforward induction on the scan prefix $0, 1, \ldots, r - 1$ ($0 \le r \le 3q$) therefore shows that after step $r$, the greedy state equals $(T_k \cup P_{< r} \cup (P_{< r} + 3q), t - |P_{< r}|)$, where $P_{< r} = P \cap [0, r)$ and $P$ consists of the $t$ smallest elements of $\mathrm{Free}(q, k)$ (which exists since $t \le 3q - 3 = |\mathrm{Free}(q, k)|$). At $r = 3q$ we obtain $A_k(6q, 2t + 3) = T_k \cup P \cup (P + 3q)$, a disjoint union of size $3 + 2t$ whose root sum equals $\sum_{x \in T_k} \zeta_{6q}^x + \sum_{i \in P} (\zeta_{6q}^i + \zeta_{6q}^{i + 3q}) = 0$.
+
+(3) In both cases $k < q$ and $q \le k < 2q$, we have $0 \le b_1(k) < 2q$, $b_1(k) \notin T_k$, and $b_1(k) + 3q \in T_k$ (equal to $k + 4q$ if $k < q$, and to $k + 2q$ if $q \le k < 2q$). Thus at step $i = b_1(k)$ the pair $P_{b_1(k)}$ is already blocked by $b_1(k) + 3q$, and no step $i \ne b_1(k)$ in $\{0, \ldots, 3q - 1\}$ can insert $b_1(k) < 3q$. Hence $b_1(k) \notin A_k(n, m)$.
+
+\end{proof}
+
+\subsection{Exact four-term polynomial certificate and proof of Theorem~\ref{thm:disproof}}\label{subsec:cert}
+
+\begin{proof}[Proof of Theorem~\ref{thm:disproof}]
+
+(1) Inspecting the $23$ strictly increasing integers in $E_{23}$, we have $|E_{23}| = 23$, $\min E_{23} = 0$, and $\max E_{23} = 133$. Consider the explicit four-term polynomial identity in $\mathbb{Z}[X]$:
+
+\[
+\begin{aligned} \sum_{e \in E_{23}} X^e &= (1 + X^3 + X^9 - X^{21} - X^{24} + X^{29})(1 - X^{35} + X^{70}) \\ &\quad + (X^5 + X^7 + X^{11} - X^{14} - X^{20})(1 - X^{21} + X^{42} - X^{63} + X^{84}) \\ &\quad + (X^2 + X^4 + X^8 + X^{14})(1 - X^{15} + X^{30} - X^{45} + X^{60} - X^{75} + X^{90}) \\ &\quad + (X^{17} + X^{19} + X^{20} + X^{21} + X^{23} + X^{24} + X^{26} + X^{28})(1 + X^{105}). \end{aligned}
+\]
+
+Direct expansion verifies the identity coefficient-by-coefficient:
+
+\begin{itemize}[leftmargin=1.8em]
+
+\item Summand $1$ contributes $+1$ at $\{0,\allowbreak 3,\allowbreak 9,\allowbreak 29,\allowbreak 56,\allowbreak 59,\allowbreak 70,\allowbreak 73,\allowbreak 79,\allowbreak 99\}$ and $-1$ at $\{21,\allowbreak 24,\allowbreak 35,\allowbreak 38,\allowbreak 44,\allowbreak 64,\allowbreak 91,\allowbreak 94\}$ ($18$ terms).
+
+\item Summand $2$ contributes $+1$ at $\{5,\allowbreak 7,\allowbreak 11,\allowbreak 35,\allowbreak 41,\allowbreak 47,\allowbreak 49,\allowbreak 53,\allowbreak 77,\allowbreak 83,\allowbreak 89,\allowbreak 91,\allowbreak 95\}$ and $-1$ at $\{14,\allowbreak 20,\allowbreak 26,\allowbreak 28,\allowbreak 32,\allowbreak 56,\allowbreak 62,\allowbreak 68,\allowbreak 70,\allowbreak 74,\allowbreak 98,\allowbreak 104\}$ ($25$ terms).
+
+\item Summand $3$ contributes $+1$ at $\{2,\allowbreak 4,\allowbreak 8,\allowbreak 14,\allowbreak 32,\allowbreak 34,\allowbreak 38,\allowbreak 44,\allowbreak 62,\allowbreak 64,\allowbreak 68,\allowbreak 74,\allowbreak 92,\allowbreak 94,\allowbreak 98,\allowbreak 104\}$ and $-1$ at $\{17,\allowbreak 19,\allowbreak 23,\allowbreak 29,\allowbreak 47,\allowbreak 49,\allowbreak 53,\allowbreak 59,\allowbreak 77,\allowbreak 79,\allowbreak 83,\allowbreak 89\}$ ($28$ terms).
+
+\item Summand $4$ contributes $+1$ at $\{17,\allowbreak 19,\allowbreak 20,\allowbreak 21,\allowbreak 23,\allowbreak 24,\allowbreak 26,\allowbreak 28\}$ and $+1$ at $\{122,\allowbreak 124,\allowbreak 125,\allowbreak 126,\allowbreak 128,\allowbreak 129,\allowbreak 131,\allowbreak 133\}$ ($16$ terms).
+
+\end{itemize}
+
+Every single one of the $32$ auxiliary exponents cancels with net coefficient $0$: specifically, $\{14\}$ cancels between summands $2$ and $3$; $\{17, 19, 23\}$ between $3$ and $4$; $\{20, 26, 28\}$ between $2$ and $4$; $\{21, 24\}$ between $1$ and $4$; $\{29, 59, 79\}$ between $1$ and $3$; $\{32, 62, 68, 74, 98, 104\}$ between $2$ and $3$; $\{35, 56, 70, 91\}$ between $1$ and $2$; $\{38, 44, 64, 94\}$ between $1$ and $3$; and $\{47, 49, 53, 77, 83, 89\}$ between $2$ and $3$. The surviving exponents, each occurring with coefficient $+1$, are precisely the $15$ elements $\{0, 2, 3, 4, 5, 7, 8, 9, 11, 34, 41, 73, 92, 95, 99\}$ below $105$ together with the $8$ elements $\{122, 124, 125, 126, 128, 129, 131, 133\}$ above $105$, which is $E_{23}$.
+
+Now let $d \ge 1$ and evaluate at $z := \zeta_{210 d}^d = \zeta_{210}$. With $M = 105$, the alternating odd-prime cycle identity for $(p, s) \in \{(3, 35), (5, 21), (7, 15)\}$ gives
+
+\begin{gather*}
+1 - z^{35} + z^{70} = 0, \qquad 1 - z^{21} + z^{42} - z^{63} + z^{84} = 0, \\
+1 - z^{15} + z^{30} - z^{45} + z^{60} - z^{75} + z^{90} = 0,
+\end{gather*}
+
+and $1 + z^{105} = 1 + \zeta_{210}^{105} = 0$. Therefore $\sum_{e \in E_{23}} \zeta_{210 d}^{d e} = \sum_{e \in E_{23}} z^e = 0$. (Note also that $E_{23}$ contains no antipodal pair modulo $105$, since $(E_{23} \cap [105, 210)) - 105 = \{17, 19, 20, 21, 23, 24, 26, 28\}$ is disjoint from $E_{23} \cap [0, 105)$.)
+
+(2) Set $B_{210} := 76 + E_{23}$. Since $0 \le e \le 133$ for all $e \in E_{23}$, we have $B_{210} \subseteq \{76, 77, \ldots, 209\} \subseteq \{0, \ldots, 209\}$ with $|B_{210}| = |E_{23}| = 23$ and $\sum_{k \in B_{210}} \zeta_{210}^k = \zeta_{210}^{76} \sum_{e \in E_{23}} \zeta_{210}^e = 0$. By complementation, $A_{210} = \{0, \ldots, 209\} \setminus B_{210}$ satisfies $|A_{210}| = 210 - 23 = 187$ and $\sum_{k \in A_{210}} \zeta_{210}^k = 0$, so $A_{210} \in \mathcal{F}(210, 187)$. Because $\min B_{210} = 76$, we have $\{0, 1, \ldots, 75\} \subseteq A_{210}$ and $76 \notin A_{210}$. For any $0 \le k < 70 = 210/3$, Lemma~\ref{lem:cand}(3) produces $j < 70$ with $j \notin A_k(210, 187)$; as $\{0, \ldots, j\} \subseteq \{0, \ldots, 75\} \subseteq A_{210}$, we obtain $A_k(210, 187) \prec_{\mathrm{lex}} A_{210}$. In particular, this holds for the candidate maximizer $A^*(210, 187) = A_{34}(210, 187)$ (for which $j = b_1(34) = 69$ is the exact first omitted index by Theorem~\ref{thm:odd}(1)), disproving the question of~\cite{Joh25}.
+
+(3) Let $d \ge 1$ and $n = 210 d$. First, $B_d^{\max} := \{76 d + d e : e \in E_{23}\}$ has cardinality $23$, satisfies $\max B_d^{\max} = 209 d < 210 d$, and has root sum $\zeta_{210 d}^{76 d} \sum_{e \in E_{23}} \zeta_{210 d}^{d e} = 0$. Its complement $A_d^{\max} = \{0, \ldots, 210 d - 1\} \setminus B_d^{\max}$ lies in $\mathcal{F}(210 d, 210 d - 23)$, contains $\{0, 1, \ldots, 76 d - 1\}$, and therefore satisfies $A_k(210 d, 210 d - 23) \prec_{\mathrm{lex}} A_d^{\max}$ for all $0 \le k < 70 d$ by Lemma~\ref{lem:cand}(3).
+
+Second, to cover the entire odd interval $140 d + 11 \le m \le 210 d - 23$, shift down by $d$ and put $B_d := \{75 d + d e : e \in E_{23}\} \subseteq \{75 d, \ldots, 208 d\} \subseteq \{0, \ldots, 210 d - 1\}$. Examine which indices $i \in [70 d, 105 d)$ have their antipodal pair $\{i, i + 105 d\}$ intersecting $B_d$:
+
+\begin{itemize}[leftmargin=1.8em]
+
+\item $i = 75 d + d e$ with $70 d \le i < 105 d$ occurs if and only if $i = d r$ with $r = 75 + e < 105$, i.e. $e \in \{0, 2, 3, 4, 5, 7, 8, 9, 11\}$, giving the $9$ values $r \in \{75, 77, 78, 79, 80, 82, 83, 84, 86\}$;
+
+\item $i + 105 d = 75 d + d e$ with $70 d \le i < 105 d$ occurs if and only if $i = d r$ with $r = e - 30 \in [70, 105)$, i.e. $e \in \{122, 124, 125, 126, 128, 129, 131, 133\}$, giving the $8$ values $r \in \{92, 94, 95, 96, 98, 99, 101, 103\}$.
+
+\end{itemize}
+
+These two sets are disjoint, so their union $H_{75}$ has cardinality $9 + 8 = 17$ and is contained in $\{70, \ldots, 104\}$. Hence $d \cdot H_{75} \subseteq [70 d, 105 d)$ has cardinality $17$, and the set $F_d := [70 d, 105 d) \setminus (d \cdot H_{75})$ has exact cardinality $35 d - 17$, with $\{i, i + 105 d\} \cap B_d = \emptyset$ and $\{i, i + 105 d\} \subseteq [70 d, 210 d)$ for every $i \in F_d$. Given any odd $m$ with $140 d + 11 \le m \le 210 d - 23$, write $m = 210 d - 23 - 2s$ with $0 \le s \le 35 d - 17$ (yielding $35 d - 16$ distinct odd values of $m$), choose any $s$-element subset $P \subseteq F_d$, and put $C := B_d \cup P \cup (P + 105 d)$. Then $C$ is a disjoint union of cardinality $23 + 2s$ contained in $[70 d, 210 d)$ with $\sum_{k \in C} \zeta_{210 d}^k = 0$. Its complement $A := \{0, \ldots, 210 d - 1\} \setminus C$ lies in $\mathcal{F}(210 d, m)$, contains $\{0, 1, \ldots, 70 d - 1\}$, and satisfies $A_k(210 d, m) \prec_{\mathrm{lex}} A$ for all $0 \le k < 70 d$ by Lemma~\ref{lem:cand}(3).
+
+\end{proof}
+
+\section{Universal Continuous Optimality for Even Cardinality}\label{sec:even}
+
+We now prove Theorem~\ref{thm:even}. The key geometric observation is that rotating a vanishing sum by the midpoint angle $\alpha = \pi(t - 1)/n$ of the target prefix $\{0, 1, \ldots, t - 1\}$ makes the antipodal block $\{n/2, \ldots, n/2 + t - 1\}$ the unique set of $t$ strictly smallest cosine coordinates in the entire complement $\{t, t + 1, \ldots, n - 1\}$, with zero slack for any fractional redistribution in $[0, 1]^n$.
+
+\begin{lemma}[Rotated cosine separation]\label{lem:cos}
+
+\leavevmode
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+
+\item If $n \ge 1$ and $a \in \mathbb{R}^n$ satisfies $\sum_{k = 0}^{n - 1} a_k \zeta_n^k = 0$, then for every $\theta \in \mathbb{R}$,
+
+\[
+\sum_{k = 0}^{n - 1} a_k \cos\Bigl(\frac{2\pi k}{n} - \theta\Bigr) = 0.
+\]
+
+\item If $0 \le \alpha \le \pi$ and $\pi - \alpha \le \varphi \le \pi + \alpha$, then $\cos \varphi \le -\cos \alpha$.
+
+\item If $0 \le \alpha$ and $-(\pi - \alpha) < \varphi < \pi - \alpha$, then $\cos \varphi > -\cos \alpha$.
+
+\end{enumerate}
+
+\end{lemma}
+
+\begin{proof}
+
+(1) Multiply $\sum_{k = 0}^{n - 1} a_k e^{2\pi i k / n} = 0$ by $e^{-i\theta}$ and take real parts.
+
+(2) Write $-\cos \alpha = \cos(\pi - \alpha)$ and note that $\pi - \alpha \ge 0$. Since $\cos$ is strictly decreasing on $[0, \pi]$, we have $\cos \varphi \le \cos(\pi - \alpha)$ directly when $\varphi \in [\pi - \alpha, \pi]$; when $\varphi \in (\pi, \pi + \alpha]$, we have $2\pi - \varphi \in [\pi - \alpha, \pi)$ and $\cos \varphi = \cos(2\pi - \varphi) \le \cos(\pi - \alpha)$.
+
+(3) Because $|\varphi| \in [0, \pi - \alpha)$ and $\pi - \alpha \le \pi$, strict monotonicity of $\cos$ on $[0, \pi]$ and evenness give $\cos \varphi = \cos |\varphi| > \cos(\pi - \alpha) = -\cos \alpha$.
+
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:even}]
+
+Write $n = 2M$ ($M \ge 2$) and $m = 2t$ ($1 \le t \le M - 1$), and let $e = \mathbf{a}(A^{\mathrm{even}}(n, m)) \in \{0, 1\}^n$, so $e_k = 1$ for $k \in P \cup S$ and $e_k = 0$ for $k \in R$, where
+
+\[
+P := \{0, \ldots, t - 1\}, \qquad S := \{M, \ldots, M + t - 1\}, \qquad R := \{t, \ldots, 2M - 1\} \setminus S
+\]
+
+partition $\{0, \ldots, n - 1\}$ with $|P| = |S| = t$. Let $a \in \mathcal{F}_{[0, 1]}(n, 2t)$. If there exists $i < t$ with $a_i \ne 1$, let $j < t$ be the least such index; then $a_i = 1 = e_i$ for all $i < j$ and $a_j < 1 = e_j$ (since $a_j \le 1$), so $a$ is strictly lexicographically smaller than $e$.
+
+Assume therefore that $a_k = 1$ for all $k \in P$; we prove that $a = e$. Put $\alpha := \pi(t - 1)/n$, $c := -\cos \alpha$, and $v_k := \cos(2\pi k / n - \alpha)$. Since $1 \le t < M = n/2$, we have $0 \le \alpha < \pi/2 < \pi$. By Lemma~\ref{lem:cos}(1), $\sum_{k = 0}^{n - 1} a_k v_k = 0$. Moreover:
+
+\begin{itemize}[leftmargin=1.8em]
+
+\item \emph{Exact cancellation on $P \cup S$.} For every $k \in S$, writing $k = r + M$ with $r \in P$ gives $v_k = \cos(2\pi r / n - \alpha + \pi) = -v_r$, so $\sum_{k \in P} v_k + \sum_{k \in S} v_k = 0$.
+
+\item \emph{Upper bound on $S$.} For $M \le k \le M + t - 1$, the angle $\varphi_k = 2\pi k / n - \alpha$ satisfies
+
+\[
+\pi - \alpha = \frac{(2M - (t - 1))\pi}{n} \le \frac{(2k - (t - 1))\pi}{n} \le \frac{(2M + t - 1)\pi}{n} = \pi + \alpha,
+\]
+
+so $v_k \le c$ by Lemma~\ref{lem:cos}(2).
+- \emph{Strict lower bound on $R$.} If $k \in R$ satisfies $t \le k \le M - 1$, then $2k - (t - 1) \ge t + 1 > t - 1 - 2M$ and $2k - (t - 1) < 2M - (t - 1)$, so $-(\pi - \alpha) < \varphi_k < \pi - \alpha$ and hence $v_k > c$ by Lemma~\ref{lem:cos}(3). If instead $M + t \le k \le 2M - 1$, shift by $2\pi$ to $\tilde{\varphi}_k = \varphi_k - 2\pi = (2k - (t - 1) - 4M)\pi / n$; then
+
+\[
+2k - (t - 1) - 4M \ge 2(M + t) - (t - 1) - 4M = (t - 1) - 2M + 2 > (t - 1) - 2M
+\]
+
+and $2k - (t - 1) - 4M \le -2 - (t - 1) < 2M - (t - 1)$ (as $t \le M$), so $-(\pi - \alpha) < \tilde{\varphi}_k < \pi - \alpha$ and again $v_k = \cos \tilde{\varphi}_k > c$ by Lemma~\ref{lem:cos}(3).
+
+\end{itemize}
+
+From $\sum_{k \in P} a_k = t$ and $\sum_{k = 0}^{n - 1} a_k = 2t = t + |S|$, we obtain the mass-balance identity
+
+\[
+\sum_{k \in S} (1 - a_k) = \sum_{k \in R} a_k.
+\]
+
+Combining this with $0 = \sum_{k \in P} v_k + \sum_{k \in S} a_k v_k + \sum_{k \in R} a_k v_k$ and $\sum_{k \in P} v_k = -\sum_{k \in S} v_k$ yields
+
+\begin{align*}
+\sum_{k \in S} (1 - a_k)(c - v_k) + \sum_{k \in R} a_k (v_k - c)
+&= c \Bigl(\sum_{k \in S} (1 - a_k) - \sum_{k \in R} a_k\Bigr) \\
+&\quad + \sum_{k \in S} (a_k - 1) v_k + \sum_{k \in R} a_k v_k = 0.
+\end{align*}
+
+Every summand in both sums is nonnegative because $a_k \in [0, 1]$, $c - v_k \ge 0$ on $S$, and $v_k - c > 0$ on $R$. Hence $\sum_{k \in R} a_k (v_k - c) = 0$, which forces $a_k = 0$ for every $k \in R$ (since $v_k - c > 0$). By the mass-balance identity, $\sum_{k \in S} (1 - a_k) = 0$ with $1 - a_k \ge 0$, which forces $a_k = 1$ for every $k \in S$. Thus $a = e$, proving unique continuous optimality. Applying this to $a = \mathbf{a}(A)$ for any $A \in \mathcal{F}(n, m)$ and noting Lemma~\ref{lem:cand}(1) gives unique discrete optimality of $A^{\mathrm{even}}(n, m)$.
+
+\end{proof}
+
+\section{Three-Regime Structure, Odd Prefix Ceiling, Boundary Cases, and Half-Circle Barrier}\label{sec:odd}
+
+\begin{proof}[Proof of Theorem~\ref{thm:odd}]
+
+\emph{(1) Three-regime closed form and uniqueness of $k^*(q, t)$.} Fix $q \ge 1$ and $0 \le t \le 3q - 3$, put $n = 6q$, $m = 2t + 3$, and set $k_0 := k^*(q, t)$. Applying Lemma~\ref{lem:cand}(2) to $k = k_0$, the set $P_0$ of the $t$ smallest elements of $\mathrm{Free}(q, k_0) = \{0, \ldots, 3q - 1\} \setminus \{k_0, b_1(k_0), b_2(k_0)\}$ is immediately identified in each regime:
+
+\begin{itemize}[leftmargin=1.8em]
+
+\item \emph{Regime I ($0 \le t < q$, $k_0 = 0$).} The blocked indices are $\{0, q, 2q\}$, and since $t + 1 \le q$, the $t$ smallest free indices are $P_0 = \{1, 2, \ldots, t\}$. Thus $A_{k_0}(n, m) = \{0, 2q, 4q\} \cup \{1, \ldots, t\} \cup \{3q + 1, \ldots, 3q + t\}$, which contains $\{0, \ldots, t\}$ and omits $t + 1 = \min(t + 1, 2q - 1)$ (as $t < q \implies t + 1 \le 2q - 1$, noting $t = 0$ when $q = 1$).
+
+\item \emph{Regime II ($q \le t \le 2q - 2$, $k_0 = t - q + 1 \in [1, q - 1]$).} The blocked indices are $\{k_0, t + 1, t + q + 1\}$, so the $t$ smallest free indices are $P_0 = \{0, \ldots, t\} \setminus \{k_0\}$. Since $k_0 \in T_{k_0}$, we have $A_{k_0}(n, m) = T_{k_0} \cup P_0 \cup (P_0 + 3q)$, which contains $\{0, \ldots, t\}$ and omits $t + 1 = \min(t + 1, 2q - 1)$.
+
+\item \emph{Regime III ($2q - 1 \le t \le 3q - 3$, $k_0 = q - 1$).} The blocked indices are $\{q - 1, 2q - 1, 3q - 1\}$, and since $t + 2 \le 3q - 1$, the $t$ smallest free indices are $P_0 = \{0, \ldots, t + 1\} \setminus \{q - 1, 2q - 1\}$. Including $q - 1 \in T_{q - 1}$, the set $A_{k_0}(n, m)$ contains $\{0, \ldots, 2q - 2\}$ and omits $2q - 1 = \min(t + 1, 2q - 1)$.
+
+\end{itemize}
+
+This proves the exact leading-ones length $L := \min(t + 1, 2q - 1)$. Now take any $k \in \{0, \ldots, 2q - 1\}$ with $k \ne k_0$; by Lemma~\ref{lem:cand}(3), $b_1(k) \notin A_k(n, m)$.
+
+\begin{itemize}[leftmargin=1.8em]
+
+\item If $q \le k < 2q$, then $b_1(k) = k - q \in [0, q - 1]$. Whenever $k - q < L$, we immediately have $A_k(n, m) \prec_{\mathrm{lex}} A_{k_0}(n, m)$ because $\{0, \ldots, b_1(k)\} \subseteq A_{k_0}(n, m)$. If instead $k - q \ge L$, then $t < q$ and $t < k - q$, so the first $t$ elements of $\mathrm{Free}(q, k)$ are $\{0, \ldots, t - 1\}$; thus $t \notin A_k(n, m)$ while $\{0, \ldots, t\} \subseteq A_{k_0}(n, m)$, giving $A_k(n, m) \prec_{\mathrm{lex}} A_{k_0}(n, m)$.
+
+\item If $0 \le k < q$ and $t < q$ (Regime I, so $k_0 = 0 < k$): if $t < k$, then the first $t$ elements of $\mathrm{Free}(q, k)$ are $\{0, \ldots, t - 1\}$, so $t \notin A_k(n, m)$ while $\{0, \ldots, t\} \subseteq A_0(n, m)$; if $k \le t$, then the first $t$ elements of $\mathrm{Free}(q, k)$ are $\{0, \ldots, t\} \setminus \{k\}$, so on $\{0, \ldots, 2q - 1\}$ both $A_k(n, m)$ and $A_0(n, m)$ coincide with $\{0, \ldots, t\}$, whereas at $j = 2q$ we have $2q \notin A_k(n, m)$ (as $k > 0$) and $2q \in A_0(n, m)$, proving $A_k(n, m) \prec_{\mathrm{lex}} A_0(n, m)$.
+
+\item If $0 \le k < q$ and $q \le t \le 2q - 2$ (Regime II, so $k_0 = t - q + 1$): if $k < k_0$, then $b_1(k) = k + q < t + 1 = L$ and $b_1(k) \notin A_k(n, m)$, giving $A_k(n, m) \prec_{\mathrm{lex}} A_{k_0}(n, m)$; if $k_0 < k < q$, then $k \le q - 1 < t + 1 < k + q$, so the first $t$ elements of $\mathrm{Free}(q, k)$ are $\{0, \ldots, t\} \setminus \{k\}$, hence both $A_k(n, m)$ and $A_{k_0}(n, m)$ coincide with $\{0, \ldots, t\}$ throughout $\{0, \ldots, k_0 + 2q - 1\}$, while at $j = k_0 + 2q$ we have $j \notin A_k(n, m)$ (since $k_0 < k$) and $j \in T_{k_0} \subseteq A_{k_0}(n, m)$, giving $A_k(n, m) \prec_{\mathrm{lex}} A_{k_0}(n, m)$.
+
+\item If $0 \le k < q$ and $2q - 1 \le t \le 3q - 3$ (Regime III, so $k_0 = q - 1$): then $k < q - 1$, so $b_1(k) = k + q < 2q - 1 = L$ and $b_1(k) \notin A_k(n, m)$, giving $A_k(n, m) \prec_{\mathrm{lex}} A_{q - 1}(n, m)$.
+
+\end{itemize}
+
+\emph{(2) Continuous odd prefix ceiling.} Write $n = 2M$ ($M \ge 3$), let $0 \le t \le M - 3$, and suppose for contradiction that $a \in \mathcal{F}_{[0, 1]}(n, 2t + 3)$ satisfies $a_0 = a_1 = \cdots = a_{t + 1} = 1$. Choose $\theta := \pi(t + 1)/n$, $c := -\cos \theta$, and $v_k := \cos(2\pi k / n - \theta)$. Since $t + 3 \le M$, we have $0 < \theta < \pi/2$ and thus $\cos \theta > 0$. Partition $\{0, \ldots, 2M - 1\}$ into
+
+\[
+P := \{0, 1, \ldots, t + 1\}, \qquad S := \{M + 1, \ldots, M + t + 1\}, \qquad R := \{t + 2, \ldots, 2M - 1\} \setminus S,
+\]
+
+of sizes $|P| = t + 2$ and $|S| = t + 1$. Each $k = r + M \in S$ ($1 \le r \le t + 1$) obeys $v_k = -v_r$, canceling $P \setminus \{0\}$ and leaving the strictly positive surplus
+
+\[
+\sum_{k \in P} v_k + \sum_{k \in S} v_k = v_0 = \cos(-\theta) = \cos \theta > 0.
+\]
+
+For $k \in S$, the angle $2\pi k / n - \theta = (2k - (t + 1))\pi / n$ lies in $[\pi - \theta, \pi + \theta]$ (as $M + 1 > M$ and $2(M + t + 1) - (t + 1) = 2M + (t + 1)$), so $v_k \le c$ by Lemma~\ref{lem:cos}(2). For $k \in R$: at $k = M$ we have $v_M = \cos(\pi - \theta) = c$; for $t + 2 \le k < M$ we have $2k - (t + 1) \ge t + 3 > (t + 1) - 2M$ and $2k - (t + 1) < 2M - (t + 1)$, so $v_k > c$ by Lemma~\ref{lem:cos}(3); and for $M + t + 2 \le k \le 2M - 1$ we have $2k - (t + 1) - 4M \ge (t + 1) - 2M + 2 > (t + 1) - 2M$ and $2k - (t + 1) - 4M \le -2 - (t + 1) < 2M - (t + 1)$, so again $v_k > c$ by Lemma~\ref{lem:cos}(3). Hence $v_k \ge c$ for all $k \in R$. Since $\sum_{k \in P} a_k = t + 2$ and $\sum_{k = 0}^{n - 1} a_k = 2t + 3 = (t + 2) + |S|$, we again have $\sum_{k \in S} (1 - a_k) = \sum_{k \in R} a_k$, and Lemma~\ref{lem:cos}(1) gives
+
+\begin{align*}
+0 \le \sum_{k \in S} (1 - a_k)(c - v_k) + \sum_{k \in R} a_k (v_k - c)
+&= -\sum_{k \in S} v_k + \sum_{k \in S} a_k v_k + \sum_{k \in R} a_k v_k \\
+&= -\Bigl(\sum_{k \in P} v_k + \sum_{k \in S} v_k\Bigr) = -\cos \theta < 0,
+\end{align*}
+
+a contradiction. Combined with part (1), for all $n = 6q$ and $0 \le t \le \min(2q - 2, 3q - 3)$, $A^*(6q, 2t + 3)$ contains $\{0, \ldots, t\}$ while no $A \in \mathcal{F}(6q, 2t + 3)$ (and no $a \in \mathcal{F}_{[0, 1]}(6q, 2t + 3)$) contains $\{0, \ldots, t + 1\}$.
+
+\emph{(3) Boundary optimality at $m = 3$ and $m = n - 3$.} We first classify all $3$-element vanishing subsets of order $n \ge 3$: let $A = \{r, u, v\}$ with $0 \le r < u < v < n$, put $a = u - r$ and $b = v - r$ ($0 < a < b < n$), and set $\theta_a = 2\pi a / n$, $\theta_b = 2\pi b / n \in (0, 2\pi)$. Dividing $\zeta_n^r + \zeta_n^u + \zeta_n^v = 0$ by $\zeta_n^r$ and taking real and imaginary parts yields $\cos \theta_a + \cos \theta_b = -1$ and $\sin \theta_a + \sin \theta_b = 0$. Hence
+
+\[
+1 = \cos^2 \theta_b + \sin^2 \theta_b = (-1 - \cos \theta_a)^2 + (-\sin \theta_a)^2 = 2 + 2 \cos \theta_a,
+\]
+
+giving $\cos \theta_a = -\tfrac{1}{2}$ and $\cos \theta_b = -\tfrac{1}{2}$. By strict monotonicity of $\cos$ on $[0, \pi]$ and the symmetry $\cos(2\pi - \varphi) = \cos \varphi$, the sole solutions of $\cos \varphi = -\tfrac{1}{2}$ in $(0, 2\pi)$ are $2\pi/3$ and $4\pi/3$. Since $\theta_a < \theta_b$, we have $\theta_a = 2\pi/3$ and $\theta_b = 4\pi/3$, whence $3 \mid n$, $a = n/3$, $b = 2n/3$, $r < n/3$ (as $r + 2n/3 = v < n$), and $A = T_r$.
+
+Now let $n = 6q$ ($q \ge 1$). For $m = 3$, every $A \in \mathcal{F}(6q, 3)$ has the form $T_r = \{r, r + 2q, r + 4q\}$ with $0 \le r < 2q$; if $r > 0$, then $0 \notin T_r$ while $0 \in T_0 = A_0(6q, 3)$, so $T_r \prec_{\mathrm{lex}} A_0(6q, 3)$. For $m = 6q - 3$ with $q \ge 2$, the complement $B = \{0, \ldots, 6q - 1\} \setminus A$ of any $A \in \mathcal{F}(6q, 6q - 3)$ belongs to $\mathcal{F}(6q, 3)$, so $B = T_r$ with $0 \le r \le 2q - 1$. By part (1) at $t = 3q - 3 \ge 2q - 1$ (since $q \ge 2$), $A_{q - 1}(6q, 6q - 3) = \{0, \ldots, 6q - 1\} \setminus T_{2q - 1}$. For any $r < 2q - 1$, $A$ and $A_{q - 1}(6q, 6q - 3)$ both contain $\{0, \ldots, r - 1\}$, while $r \notin A$ and $r \in A_{q - 1}(6q, 6q - 3)$, so $A \prec_{\mathrm{lex}} A_{q - 1}(6q, 6q - 3)$.
+
+\emph{(4) Universal odd half-circle barrier.} Let $n \ge 3$ and let $B \subseteq \{0, \ldots, n - 1\}$ be nonempty of odd cardinality with $\sum_{k \in B} \zeta_n^k = 0$. Put $a = \min B$ and $b = \max B$, and suppose for contradiction that $2(b - a) \le n$. Multiplying by $\zeta_n^{-a}$ and taking imaginary parts gives $\sum_{k \in B} \sin(2\pi(k - a)/n) = 0$. For every $k \in B$, we have $0 \le 2\pi(k - a)/n \le \pi$, so $\sin(2\pi(k - a)/n) \ge 0$, with strict positivity whenever $0 < 2(k - a) < n$. Therefore every $k \in B$ satisfies $k = a$ or $2(k - a) = n$, whence $B \subseteq \{a, a + n/2\}$ and $|B| \le 2$. Since $|B| \ge 1$ is odd, $|B| = 1$, giving $\zeta_n^a = 0$, impossible. Thus $2(b - a) > n$.
+
+\end{proof}
+
+\section{Complete \texorpdfstring{$3$}{3}-Smooth Positive Theorem}\label{sec:smooth}
+
+Let $n = 2^a 3^b$ with $a, b \ge 1$, and write $n = 6q$ where $q = 2^u 3^v$ ($u = a - 1 \ge 0$, $v = b - 1 \ge 0$). Every prime dividing $q$ lies in $\{2, 3\}$ and therefore divides $6$. Using the classical identity $\Phi_{p m}(X) = \Phi_m(X^p)$ whenever a prime $p$ divides $m$ (proved inductively in Lemma~\ref{lem:decim} below) together with $\Phi_6(X) = X^2 - X + 1$ (from $X^6 - 1 = \Phi_1 \Phi_2 \Phi_3 \Phi_6 = (X - 1)(X + 1)(X^2 + X + 1)\Phi_6(X)$), we obtain
+
+\[
+\Phi_{6q}(X) = \Phi_6(X^q) = X^{2q} - X^q + 1 \in \mathbb{Q}[X].
+\]
+
+\begin{lemma}[Mod-$q$ coset slices]\label{lem:slice}
+
+Let $q = 2^u 3^v$ and $A \subseteq \{0, \ldots, 6q - 1\}$. For each $0 \le c < q$, define $S_c := \{r \in \{0, 1, 2, 3, 4, 5\} : c + r q \in A\}$ and $x_{c, r} := \mathbf{1}_{r \in S_c} \in \{0, 1\}$.
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+
+\item One has $\sum_{k \in A} \zeta_{6q}^k = 0$ if and only if, for every $0 \le c < q$,
+
+\[
+x_{c, 0} - x_{c, 3} = x_{c, 2} - x_{c, 5} = x_{c, 4} - x_{c, 1}.
+\]
+
+\item A subset $S \subseteq \{0, 1, 2, 3, 4, 5\}$ satisfies $x_0 - x_3 = x_2 - x_5 = x_4 - x_1$ if and only if $S$ is one of the ten subsets
+
+\begin{gather*}
+\emptyset;\qquad \{0, 3\},\ \{1, 4\},\ \{2, 5\};\qquad \{0, 2, 4\},\ \{1, 3, 5\}; \\
+\{0, 1, 3, 4\},\ \{1, 2, 4, 5\},\ \{0, 2, 3, 5\};\qquad \{0, 1, 2, 3, 4, 5\}.
+\end{gather*}
+
+In particular, any valid slice $S$ obeys: (i) $0 \in S \implies |S| \ge 2$, with equality only for $S = \{0, 3\}$; (ii) $1 \in S \implies |S| \ge 2$; (iii) $0, 1 \in S \implies |S| \ge 4$ and $|S|$ is even, with $|S| = 4$ only for $S = \{0, 1, 3, 4\}$; (iv) $0, 2 \in S \implies |S| \ge 3$, and $|S| \ge 4$ if $|S|$ is even; (v) $0, 1, 2 \in S \implies S = \{0, 1, 2, 3, 4, 5\}$ and $|S| = 6$; and (vi) $|S|$ is odd if and only if $S = \{0, 2, 4\}$ or $S = \{1, 3, 5\}$ (so $|S| = 3$).
+
+\end{enumerate}
+
+\end{lemma}
+
+\begin{proof}
+
+(1) Putting $Y = X^q$ and $\Phi(X) = Y^2 - Y + 1$, the relations $Y^2 \equiv Y - 1$, $Y^3 \equiv -1$, $Y^4 \equiv -Y$, and $Y^5 \equiv 1 - Y \pmod{\Phi}$ give, for each $0 \le c < q$, the exact polynomial identity
+
+\[
+\begin{aligned} \sum_{r = 0}^5 x_{c, r} X^{c + r q} &= \Phi(X) \bigl( x_{c, 2} X^c + x_{c, 3}(X^{c + q} + X^c) + x_{c, 4}(X^{c + 2q} + X^{c + q}) \\
+&\qquad + x_{c, 5}(X^{c + 3q} + X^{c + 2q} - X^c) \bigr) \\ &\quad + (x_{c, 0} - x_{c, 3} - x_{c, 2} + x_{c, 5}) X^c + (x_{c, 1} - x_{c, 4} + x_{c, 2} - x_{c, 5}) X^{c + q}. \end{aligned}
+\]
+
+Summing over $0 \le c < q$ writes $P_A(X) = \Phi(X) Q(X) + R(X)$, where every monomial of $R(X)$ has distinct degree strictly less than $2q = \deg \Phi$. Because $\Phi = \Phi_{6q}$ is the minimal polynomial of $\zeta_{6q}$ over $\mathbb{Q}$~\cite{Bos90,LL00}, we have $P_A(\zeta_{6q}) = 0 \iff \Phi \mid P_A \iff \Phi \mid R \iff R = 0$, which holds if and only if $x_{c, 0} - x_{c, 3} = x_{c, 2} - x_{c, 5}$ and $x_{c, 2} - x_{c, 5} = x_{c, 4} - x_{c, 1}$ for every $0 \le c < q$.
+
+(2) Let $\delta := x_0 - x_3 \in \{-1, 0, 1\}$. If $\delta = 1$, then $(x_0, x_3) = (x_2, x_5) = (x_4, x_1) = (1, 0)$, giving the unique slice $S = \{0, 2, 4\}$. If $\delta = -1$, then $(x_0, x_3) = (x_2, x_5) = (x_4, x_1) = (0, 1)$, giving the unique slice $S = \{1, 3, 5\}$. If $\delta = 0$, then $x_0 = x_3$, $x_1 = x_4$, and $x_2 = x_5$, yielding the $2^3 = 8$ antipodally invariant slices of even sizes $0, 2, 4, 6$. Properties (i)--(vi) follow by direct inspection.
+
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:smooth}]
+
+Write $n = 6q$ with $q = 2^{a - 1} 3^{b - 1} \ge 1$. When $m$ is even, Theorem~\ref{thm:even} gives unique optimality of $A^{\mathrm{even}}(n, m)$. When $m$ is odd, write $m = 2t + 3$ with $0 \le t \le 3q - 3$. By Theorem~\ref{thm:odd}(1), $A_0 := A_{k^*(q, t)}(6q, 2t + 3)$ is the unique maximizer among $\{A_k(6q, 2t + 3) : 0 \le k < 2q\}$, and it suffices to show that no $A \in \mathcal{F}(6q, 2t + 3)$ satisfies $A_0 \prec_{\mathrm{lex}} A$.
+
+Suppose for contradiction that $A \in \mathcal{F}(6q, 2t + 3)$ and $A_0 \prec_{\mathrm{lex}} A$, so there is $j < 6q$ with $i \in A_0 \iff i \in A$ for all $i < j$, $j \notin A_0$, and $j \in A$. Form the coset slices $S_c$ ($0 \le c < q$) of $A$; they are valid by Lemma~\ref{lem:slice}(1) and obey $\sum_{c = 0}^{q - 1} |S_c| = |A| = 2t + 3$. Since $2t + 3$ is odd, there exists $c_0 < q$ with $|S_{c_0}|$ odd; by Lemma~\ref{lem:slice}(2)(vi), $|S_{c_0}| = 3$, and by (iii) it is impossible that both $0 \in S_{c_0}$ and $1 \in S_{c_0}$. Notice also that if a function $g : \{0, \ldots, q - 1\} \to \mathbb{N}$ satisfies $|S_c| \ge g(c)$ for all $c < q$ and $\sum_{c = 0}^{q - 1} g(c) = 2t + 3$, then $|S_c| = g(c)$ for every $c < q$. We treat the three regimes of Theorem~\ref{thm:odd}(1).
+
+\emph{Case 1: Regime I ($0 \le t < q$, $k^*(q, t) = 0$).} Here $\{0, \ldots, t\} \subseteq A_0$, so $j \ge t + 1$, and $0 \in S_c$ (hence $|S_c| \ge 2$) for all $0 \le c \le t$.
+
+\begin{itemize}[leftmargin=1.8em]
+
+\item \emph{Subcase 1a ($t + 1 \le j < q$).} Then $0 \in S_j$ gives $|S_j| \ge 2$, and putting $g(c) = 2 \cdot \mathbf{1}_{c \le t} + 2 \cdot \mathbf{1}_{c = j} + \mathbf{1}_{c = c_0}$ yields $|S_c| \ge g(c)$ for all $c < q$ (since $|S_{c_0}| = 3 \ge 2 + 1$), giving $2t + 3 = \sum_c |S_c| \ge \sum_c g(c) = 2(t + 1) + 2 + 1 = 2t + 5$, a contradiction.
+
+\item \emph{Subcase 1b ($q \le j < 2q$).} Let $c_j = j - q < q$, so $1 \in S_{c_j}$. If $c_j \le t$, then $0, 1 \in S_{c_j}$, so $|S_{c_j}| \ge 4$ and $c_j \ne c_0$; if $c_j > t$, then $|S_{c_j}| \ge 2$ (and $|S_{c_j}| = 3$ if $c_j = c_0$). Thus $g(c) = 2 \cdot \mathbf{1}_{c \le t} + 2 \cdot \mathbf{1}_{c = c_j} + \mathbf{1}_{c = c_0}$ again satisfies $|S_c| \ge g(c)$ for all $c < q$ and sums to $2t + 5 > 2t + 3$, impossible.
+
+\item \emph{Subcase 1c ($j \ge 2q$).} Since $2q \in A_0$ and $j \notin A_0$, we have $j > 2q$, whence $2 \in S_0$. Also $A_0 \cap [0, 2q) = \{0, \ldots, t\}$, so $1 \notin S_c$ for all $c < q$ and $0 \notin S_c$ for all $t < c < q$. Therefore $S_{c_0} \ne \{1, 3, 5\}$, forcing $S_{c_0} = \{0, 2, 4\}$ and $c_0 \le t$. We claim $c_0 = 0$: if $c_0 \ne 0$ and $|S_0|$ is even, then $0, 2 \in S_0$ gives $|S_0| \ge 4$ and $\sum_c |S_c| \ge 2(t + 1) + 2 + 1 = 2t + 5$; if $c_0 \ne 0$ and $|S_0|$ is odd, then $|S_0| = |S_{c_0}| = 3$, so by parity of $2t + 3$ there must exist a third odd slice $c_1 \notin \{0, c_0\}$ with $|S_{c_1}| = 3$, giving $\sum_c |S_c| \ge 2(t + 1) + 1 + 1 + 1 = 2t + 5$. Hence $c_0 = 0$ and $S_0 = \{0, 2, 4\}$. Now $g(c) = 2 \cdot \mathbf{1}_{c \le t} + \mathbf{1}_{c = 0}$ obeys $|S_c| \ge g(c)$ and $\sum_c g(c) = 2t + 3$, forcing $|S_c| = 2$ (hence $S_c = \{0, 3\}$ by (i)) for $1 \le c \le t$ and $S_c = \emptyset$ for $t < c < q$. These are precisely the coset slices of $A_0$, giving $A = A_0$ and contradicting $j \in A \setminus A_0$.
+
+\end{itemize}
+
+\emph{Case 2: Regime II ($q \le t \le 2q - 2$, $k_0 = k^*(q, t) = s + 1$ with $s := t - q \in [0, q - 2]$).} Here $\{0, \ldots, t\} \subseteq A_0$, so $j \ge t + 1 = q + s + 1$. Hence $0 \in S_c$ for all $c < q$, and $1 \in S_c$ for all $0 \le c \le s$. By (iii), every $c \le s$ has $|S_c| \ge 4$ and $c \ne c_0$, so $c_0 > s$. The baseline $g(c) = 2 + 2 \cdot \mathbf{1}_{c \le s} + \mathbf{1}_{c = c_0}$ already satisfies $|S_c| \ge g(c)$ for all $c < q$ and
+
+\[
+\sum_{c = 0}^{q - 1} g(c) = 2q + 2(s + 1) + 1 = 2(q + s) + 3 = 2t + 3,
+\]
+
+forcing $|S_c| = g(c)$ for every $c < q$. If $t + 1 \le j < 2q$, then $c_j = j - q > s$ has $0, 1 \in S_{c_j}$, giving $|S_{c_j}| \ge 4 > g(c_j) \in \{2, 3\}$. If $2q \le j < 2q + k_0$, then $c_j = j - 2q \le s$ has $0, 1, 2 \in S_{c_j}$, giving $|S_{c_j}| = 6 > 4 = g(c_j)$. Since $2q + k_0 \in A_0$, the only remaining possibility is $j > 2q + k_0$, which forces $2 \in S_{k_0}$ and hence $|S_{k_0}| \ge 3$ by (iv). As $k_0 = s + 1 > s$, equality $|S_{k_0}| = g(k_0)$ forces $c_0 = k_0$, and $0 \in S_{k_0}$ gives $S_{k_0} = \{0, 2, 4\}$. For $c \le s$ we have $|S_c| = 4$ with $0, 1 \in S_c$, hence $S_c = \{0, 1, 3, 4\}$ by (iii); for $s + 1 < c < q$ we have $|S_c| = 2$ with $0 \in S_c$, hence $S_c = \{0, 3\}$ by (i). Again all slices match those of $A_0$, giving $A = A_0$, a contradiction.
+
+\emph{Case 3: Regime III ($2q - 1 \le t \le 3q - 3$, $k^*(q, t) = q - 1$, $s := t - (2q - 1) \in [0, q - 2]$).} Here $\{0, \ldots, 2q - 2\} \subseteq A_0$, so $j \ge 2q - 1$. Thus $0 \in S_c$ for all $c < q$ and $1 \in S_c$ for all $c < q - 1$, which excludes $c_0 < q - 1$ and uniquely forces $c_0 = q - 1$. Since $0 \in S_{q - 1}$, we have $S_{q - 1} = \{0, 2, 4\}$. In particular $1 \notin S_{q - 1}$, meaning $2q - 1 \notin A$, so $j \ne 2q - 1$. Furthermore, $\{2q, 2q + 1, \ldots, 2q + s\} \subseteq A_0$ (as $2q + s = t + 1 < 3q - 1$), so $j > 2q + s$ and therefore $2 \in S_c$ for all $0 \le c \le s$. By (v) and (iii), the baseline $g(c) = 6$ for $c \le s$, $g(c) = 4$ for $s < c < q - 1$, and $g(q - 1) = 3$ satisfies $|S_c| \ge g(c)$ for all $c < q$ and
+
+\[
+\sum_{c = 0}^{q - 1} g(c) = 4q + 2(s + 1) - 1 = 2(2q - 1 + s) + 3 = 2t + 3.
+\]
+
+Hence $|S_c| = g(c)$ for every $c < q$: $S_c = \{0, 1, 2, 3, 4, 5\}$ for $0 \le c \le s$, $S_c = \{0, 1, 3, 4\}$ for $s < c < q - 1$, and $S_{q - 1} = \{0, 2, 4\}$. These are identically the slices of $A_0$, giving $A = A_0$ and completing the proof.
+
+\end{proof}
+
+\section{Radical Decimation, Lam--Leung Signed Fibers, and the \texorpdfstring{$\omega(n) \le 4$}{omega(n) <= 4} Dichotomy}\label{sec:dichotomy}
+
+\subsection{Radical prime-power decimation and antipodal folding}\label{subsec:decim}
+
+\begin{lemma}[Radical decimation]\label{lem:decim}
+
+Let $n_0 \ge 1$ and $d \ge 1$ be integers such that every prime dividing $d$ divides $n_0$.
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+
+\item In $\mathbb{Q}[X]$, $\Phi_{d n_0}(X) = \Phi_{n_0}(X^d)$.
+
+\item For any $B \subseteq \{0, \ldots, d n_0 - 1\}$ and each $0 \le r < d$, put $B^{(r)} := \{j \in \{0, \ldots, n_0 - 1\} : j d + r \in B\}$. Then $\sum_{k \in B} \zeta_{d n_0}^k = 0$ if and only if $\sum_{j \in B^{(r)}} \zeta_{n_0}^j = 0$ for every $0 \le r < d$.
+
+\item If $B \subseteq \{0, \ldots, d n_0 - 1\}$ is nonempty of odd cardinality and satisfies $\sum_{k \in B} \zeta_{d n_0}^k = 0$, then there exists a nonempty odd-cardinality subset $B_0 \subseteq \{0, \ldots, n_0 - 1\}$ with $\sum_{j \in B_0} \zeta_{n_0}^j = 0$ and $d(\max B_0 - \min B_0) \le \max B - \min B$.
+
+\end{enumerate}
+
+\end{lemma}
+
+\begin{proof}
+
+(1) Proceed by strong induction on $d$. The base case $d = 1$ is immediate. If $d > 1$, write $d = p d'$ with $p$ prime and $1 \le d' < d$. By hypothesis $p \mid n_0$, so $p \mid d' n_0$, and every prime dividing $d'$ divides $n_0$. Using the standard identity $\Phi_{p m}(X) = \Phi_m(X^p)$ for $p \mid m$ and the induction hypothesis on $d'$, we obtain $\Phi_{d n_0}(X) = \Phi_{p(d' n_0)}(X) = \Phi_{d' n_0}(X^p) = \Phi_{n_0}((X^p)^{d'}) = \Phi_{n_0}(X^d)$.
+
+(2) Writing each $k \in \{0, \ldots, d n_0 - 1\}$ uniquely as $k = j d + r$ ($0 \le r < d$, $0 \le j < n_0$) and noting $\zeta_{d n_0}^{j d + r} = \zeta_{d n_0}^r \zeta_{n_0}^j$ gives $\sum_{k \in B} \zeta_{d n_0}^k = \sum_{r = 0}^{d - 1} \zeta_{d n_0}^r \sum_{j \in B^{(r)}} \zeta_{n_0}^j$, making sufficiency immediate. Conversely, if $\sum_{k \in B} \zeta_{d n_0}^k = 0$, put $F_r(X) = \sum_{j \in B^{(r)}} X^j \in \mathbb{Q}[X]$ and $P(X) = \sum_{r = 0}^{d - 1} X^r F_r(X^d)$. Then $P(\zeta_{d n_0}) = 0$, so by (1) and irreducibility of $\Phi_{d n_0}$ over $\mathbb{Q}$, $P(X) = \Phi_{n_0}(X^d) Q(X)$ for some $Q \in \mathbb{Q}[X]$. For each $0 \le r < d$, define $Q_r(X) = \sum_{m \ge 0} [X^{m d + r}] Q(X) \cdot X^m$. Comparing the coefficient of $X^{j d + r}$ on both sides of $P(X) = \Phi_{n_0}(X^d) Q(X)$ (since $[X^u] \Phi_{n_0}(X^d) = 0$ unless $d \mid u$, forcing $v \equiv r \pmod d$ whenever $u + v = j d + r$) gives $[X^j] F_r = \sum_{a + b = j} ([X^a] \Phi_{n_0})([X^b] Q_r)$, so $F_r(X) = \Phi_{n_0}(X) Q_r(X)$ and therefore $F_r(\zeta_{n_0}) = 0$.
+
+(3) Since $|B| = \sum_{r = 0}^{d - 1} |B^{(r)}|$ is odd, some $r < d$ has $|B^{(r)}|$ odd (in particular $B^{(r)} \ne \emptyset$). Set $B_0 := B^{(r)}$. Both $(\min B_0) d + r$ and $(\max B_0) d + r$ belong to $B$, so
+
+\[
+\max B - \min B \ge \bigl((\max B_0) d + r\bigr) - \bigl((\min B_0) d + r\bigr) = d(\max B_0 - \min B_0). \qedhere
+\]
+
+\end{proof}
+
+\begin{lemma}[Antipodal folding]\label{lem:fold}
+
+Let $M \ge 3$ be odd and $0 \le L < M$. Suppose $B \subseteq \{0, \ldots, 2M - 1\}$ is nonempty of odd cardinality, satisfies $\sum_{k \in B} \zeta_{2M}^k = 0$, and obeys $\max B - \min B \le M + L$. Then there exists $f : \{0, \ldots, M - 1\} \to \mathbb{Z}$ such that:
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+
+\item $\sum_{k = 0}^{M - 1} f(k) \zeta_{2M}^k = 0$;
+
+\item $f(k) \in \{0, 1\}$ for every $k$ with $L < k < M$ (so $S(k) := (-1)^k f(k)$ satisfies $S(k) \in \{0, 1\}$ for even $k > L$ and $S(k) \in \{-1, 0\}$ for odd $k > L$); and
+
+\item $f(k) \ne 0$ for at least one $k \in \{0, \ldots, M - 1\}$.
+
+\end{enumerate}
+
+\end{lemma}
+
+\begin{proof}
+
+Translate to $B' := \{k - \min B : k \in B\} \subseteq \{0, 1, \ldots, M + L\} \subseteq \{0, \ldots, 2M - 1\}$; then $|B'| = |B|$ is odd and $\sum_{x \in B'} \zeta_{2M}^x = 0$. Define $f(k) := \mathbf{1}_{k \in B'} - \mathbf{1}_{k + M \in B'}$ for $0 \le k < M$. Using $\zeta_{2M}^{k + M} = -\zeta_{2M}^k$, we have $\sum_{k = 0}^{M - 1} f(k) \zeta_{2M}^k = \sum_{x \in B'} \zeta_{2M}^x = 0$. Whenever $L < k < M$, we have $k + M > M + L \ge \max B'$, so $k + M \notin B'$ and thus $f(k) = \mathbf{1}_{k \in B'} \in \{0, 1\}$. Finally, $\sum_{k = 0}^{M - 1} f(k) = |B' \cap [0, M)| - |B' \cap [M, 2M)| = |B'| - 2 |B' \cap [M, 2M)| \equiv |B'| \equiv 1 \pmod 2$, so $\sum_{k = 0}^{M - 1} f(k) \ne 0$ and $f$ cannot vanish identically.
+
+\end{proof}
+
+\subsection{Self-contained Lam--Leung signed CRT-fiber decomposition}\label{subsec:ll}
+
+For squarefree odd $M$, the structure of integer coefficients $f(k)$ ($0 \le k < M$) with $\sum_{k = 0}^{M - 1} f(k) \zeta_{2M}^k = 0$ (an instance of the tensor-product cyclotomic kernel theorem of de Bruijn~\cite{deB53}, Schoenberg~\cite{Sch64}, Bosma~\cite{Bos90}, and Lam and Leung~\cite{LL00}) admits a concise, self-contained proof via Chinese Remainder Theorem splitting and rank-nullity.
+
+\begin{lemma}[Signed CRT-fiber decomposition]\label{lem:ll}
+
+\leavevmode
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+
+\item Let $p \ge 5$ be prime and $f : \{0, \ldots, 3p - 1\} \to \mathbb{Z}$ satisfy $\sum_{k = 0}^{3p - 1} f(k) \zeta_{6p}^k = 0$. Then there exist $u : \{0, 1, 2\} \to \mathbb{Z}$ and $v : \{0, \ldots, p - 1\} \to \mathbb{Z}$ such that for all $0 \le k < 3p$,
+
+\[
+(-1)^k f(k) = u(k \bmod 3) + v(k \bmod p).
+\]
+
+\item Let $p, q \ge 5$ be distinct primes and $f : \{0, \ldots, 3pq - 1\} \to \mathbb{Z}$ satisfy $\sum_{k = 0}^{3pq - 1} f(k) \zeta_{6pq}^k = 0$. Then there exist integer arrays $U, V, W$ such that for all $0 \le k < 3pq$,
+
+\[
+(-1)^k f(k) = U(k \bmod p, k \bmod q) + V(k \bmod 3, k \bmod q) + W(k \bmod 3, k \bmod p).
+\]
+
+\end{enumerate}
+
+\end{lemma}
+
+\begin{proof}
+
+For any odd $M \ge 1$, set $\omega := -\zeta_{2M}$ and $S(k) := (-1)^k f(k) \in \mathbb{Z}$. Then $\omega^M = (-1)^M \zeta_{2M}^M = 1$, and whenever $\omega^\ell = 1$ we have $\zeta_{2M}^{2\ell} = (-\zeta_{2M})^{2\ell} = 1$, whence $2M \mid 2\ell$ and $M \mid \ell$; thus $\omega$ is a primitive $M$-th root of unity, and $\sum_{k = 0}^{M - 1} S(k) \omega^k = \sum_{k = 0}^{M - 1} (-1)^{2k} f(k) \zeta_{2M}^k = 0$. Moreover, if a finite family $\{e_\alpha\}_{\alpha \in I} \subset \mathbb{C}$ of cardinality $|I| = \varphi(M)$ contains $\{1, \omega, \ldots, \omega^{M - 1}\}$ in its $\mathbb{Q}$-span $\mathcal{V}$, then $\{e_\alpha\}_{\alpha \in I}$ is $\mathbb{Q}$-linearly independent: indeed, $\{1, \omega, \ldots, \omega^{\varphi(M) - 1}\} \subset \mathcal{V}$ is $\mathbb{Q}$-linearly independent because $\deg(\mathrm{minpoly}_{\mathbb{Q}}(\omega)) = \deg \Phi_M = \varphi(M)$, so $\varphi(M) \le \dim_{\mathbb{Q}} \mathcal{V} \le |I| = \varphi(M)$, and rank-nullity applied to the linear combination map $\mathbb{Q}^I \to \mathbb{C}$ gives trivial kernel.
+
+Next, if $M = a b$ with $\gcd(a, b) = 1$, choose $r_1, r_2 \in \mathbb{N}$ with $r_1 \equiv 1 \pmod a$, $r_1 \equiv 0 \pmod b$ and $r_2 \equiv 0 \pmod a$, $r_2 \equiv 1 \pmod b$, and put $\xi_1 = \omega^{r_1}$, $\xi_2 = \omega^{r_2}$. Then $\xi_1^a = \xi_2^b = 1$, $r_1 + r_2 \equiv 1 \pmod{a b}$, and $\omega^k = \xi_1^{k \bmod a} \xi_2^{k \bmod b}$ for all $k \ge 0$, with $\xi_1$ and $\xi_2$ primitive of orders $a$ and $b$.
+
+For (2) (the proof of (1) is identical with two factors instead of three), apply this splitting twice to $M = 3 p q$ (pairwise coprime since $p, q \ge 5$ are distinct primes) to obtain primitive roots $\xi_1, \xi_2, \xi_3$ of orders $3, p, q$ with $\omega^k = \xi_1^{k \bmod 3} \xi_2^{k \bmod p} \xi_3^{k \bmod q}$. Reindexing $0 \le k < 3pq$ by the Chinese Remainder bijection $(i, a, b) \in \{0, 1, 2\} \times \{0, \ldots, p - 1\} \times \{0, \ldots, q - 1\} \leftrightarrow k$ and writing $g(i, a, b) := S(k)$, we have $\sum_{i, a, b} g(i, a, b) \xi_1^i \xi_2^a \xi_3^b = 0$. Define explicit integers
+
+\[
+\begin{aligned} U(a, b) &:= g(2, a, b), \\ V(i, b) &:= g(i, p - 1, b) - U(p - 1, b), \\ W(i, a) &:= g(i, a, q - 1) - U(a, q - 1) - V(i, q - 1), \end{aligned}
+\]
+
+and set $T(i, a, b) := g(i, a, b) - U(a, b) - V(i, b) - W(i, a) \in \mathbb{Z}$. Because $\sum_{i = 0}^2 \xi_1^i = 0$, $\sum_{a = 0}^{p - 1} \xi_2^a = 0$, and $\sum_{b = 0}^{q - 1} \xi_3^b = 0$, subtracting $U$, $V$, and $W$ preserves vanishing: $\sum_{i, a, b} T(i, a, b) \xi_1^i \xi_2^a \xi_3^b = 0$. By construction, $T(2, a, b) = 0$, $T(i, p - 1, b) = 0$, and $T(i, a, q - 1) = 0$ identically, leaving only the truncated sum
+
+\[
+\sum_{i = 0}^1 \sum_{a = 0}^{p - 2} \sum_{b = 0}^{q - 2} T(i, a, b) \xi_1^i \xi_2^a \xi_3^b = 0
+\]
+
+indexed by $I = \{0, 1\} \times \{0, \ldots, p - 2\} \times \{0, \ldots, q - 2\}$ of cardinality $2(p - 1)(q - 1) = \varphi(3pq)$. Using $\xi_1^2 = -1 - \xi_1$, $\xi_2^{p - 1} = -\sum_{a = 0}^{p - 2} \xi_2^a$, and $\xi_3^{q - 1} = -\sum_{b = 0}^{q - 2} \xi_3^b$, every $\omega^k = \xi_1^{k \bmod 3} \xi_2^{k \bmod p} \xi_3^{k \bmod q}$ lies in the $\mathbb{Q}$-span of $\{\xi_1^i \xi_2^a \xi_3^b : (i, a, b) \in I\}$. By the rank-nullity criterion above, this family is $\mathbb{Q}$-linearly independent, so $T(i, a, b) = 0$ for all $(i, a, b)$, proving $S(k) = U(k \bmod p, k \bmod q) + V(k \bmod 3, k \bmod q) + W(k \bmod 3, k \bmod p)$.
+
+\end{proof}
+
+\subsection{Signed difference-graph rigidity and proof of Theorem~\ref{thm:dichotomy}}\label{subsec:diff}
+
+We first verify the sharp squarefree lower bounds across all four squarefree radical shapes: $n_0 = 6$, $n_0 = 6p$ ($p \ge 5$), $n_0 = 6pq$ ($5 \le p < q$ with $(p, q) \ne (5, 7)$), and $n_0 = 210$.
+
+\begin{proposition}[Squarefree lower bounds for $\omega(n_0) \le 4$]\label{prop:sqfree}
+
+Let $B \subseteq \{0, \ldots, n_0 - 1\}$ be nonempty of odd cardinality with $\sum_{k \in B} \zeta_{n_0}^k = 0$.
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+
+\item If $n_0 = 6$, then $\max B - \min B \ge 4$.
+
+\item If $n_0 = 6p$ with $p \ge 5$ prime, then $\max B - \min B \ge 4p$.
+
+\item If $n_0 = 6pq$ with $5 \le p < q$ primes and $(p, q) \ne (5, 7)$, then $\max B - \min B \ge 4pq$.
+
+\item If $n_0 = 210$ (i.e. $(p, q) = (5, 7)$), then $\max B - \min B \ge 133$.
+
+\end{enumerate}
+
+\end{proposition}
+
+\begin{proof}
+
+\emph{(1) Case $n_0 = 6$.} If $\max B - \min B \le 3$, Lemma~\ref{lem:fold} with $M = 3, L = 0$ yields a nonzero $f : \{0, 1, 2\} \to \mathbb{Z}$ with $f(1), f(2) \in \{0, 1\}$ and $S(0) + S(1)\omega + S(2)\omega^2 = 0$, where $\omega = -\zeta_6$ is a primitive cube root of unity and $S(k) = (-1)^k f(k)$. Since $\omega^2 = -1 - \omega$ and $\{1, \omega\}$ is $\mathbb{Q}$-linearly independent, $S(0) = S(1) = S(2)$. Yet $S(1) = -f(1) \le 0$ and $S(2) = f(2) \ge 0$, forcing $S(0) = S(1) = S(2) = 0$ and $f \equiv 0$, contradiction.
+
+\emph{(2) Case $n_0 = 6p$ ($p \ge 5$ prime).} If $\max B - \min B \le 4p - 1 = 3p + (p - 1)$, apply Lemma~\ref{lem:fold} with $M = 3p$ and $L = p - 1$, followed by Lemma~\ref{lem:ll}(1), obtaining a nonzero $f$ with $S(k) = (-1)^k f(k) = u(k \bmod 3) + v(k \bmod p)$ for $0 \le k < 3p$. For every even $j \in \{0, \ldots, p - 1\}$, the index $j + p > L$ is odd ($S(j + p) \le 0$) and $j + 2p > L$ is even ($S(j + 2p) \ge 0$), and both equal $j$ modulo $p$, whence
+
+\[
+0 \le S(j + 2p) - S(j + p) = u\bigl((j + 2p) \bmod 3\bigr) - u\bigl((j + p) \bmod 3\bigr).
+\]
+
+Evaluating at $j = 0, 2, 4$ (all strictly less than $p$ since $p \ge 5$) yields the directed $3$-cycle $u(1) \le u(2) \le u(0) \le u(1)$ when $p \equiv 1 \pmod 3$, and $u(2) \le u(1) \le u(0) \le u(2)$ when $p \equiv 2 \pmod 3$. Either way, $u(0) = u(1) = u(2) = u_0$. Then for every $j < p$, the numbers $S(j + p)$ and $S(j + 2p)$ both equal $u_0 + v(j)$ while $j + p, j + 2p > L$ have opposite parity, so one is $\le 0$ and the other is $\ge 0$, forcing $u_0 + v(j) = 0$ for every $j < p$. Hence $S(k) = u_0 + v(k \bmod p) = 0$ and $f(k) = 0$ for all $k < 3p$, contradiction.
+
+\emph{(3) and (4) Unified three-prime difference system ($M = 3pq$, $L < pq$).} Suppose $\max B - \min B \le 3pq + L$, where $L = pq - 1$ in (3) and $L = 27$ (so $3 \cdot 35 + 27 = 132$) in (4). Lemmas~\ref{lem:fold} and~\ref{lem:ll}(2) give a nonzero $f : \{0, \ldots, 3pq - 1\} \to \mathbb{Z}$ with $f(k) \in \{0, 1\}$ for $L < k < 3pq$ and $S(k) = (-1)^k f(k) = U(k \bmod p, k \bmod q) + V(k \bmod 3, k \bmod q) + W(k \bmod 3, k \bmod p)$. Set $\delta := (pq) \bmod 3 \in \{1, 2\}$, and define for $c \in \{0, 1, 2\}$, $0 \le i < p$, and $0 \le j < q$ the cyclic differences
+
+\[
+D(c, j) := V\bigl((c + \delta) \bmod 3, j\bigr) - V(c, j), \qquad E(c, i) := W(c, i) - W\bigl((c + \delta) \bmod 3, i\bigr).
+\]
+
+Because $\delta \in \{1, 2\}$ generates $\mathbb{Z}/3\mathbb{Z}$, telescoping gives the zero-sum conservation laws
+
+\[
+D(0, j) + D(1, j) + D(2, j) = 0 \quad (0 \le j < q), \qquad E(0, i) + E(1, i) + E(2, i) = 0 \quad (0 \le i < p).
+\]
+
+For every $k_a$ with $L < k_a < 2pq$, the shifted index $k_b := k_a + pq$ satisfies $L < k_b < 3pq$, has the same residues modulo $p$ and $q$ as $k_a$, satisfies $k_b \equiv k_a + \delta \pmod 3$, and has parity \emph{opposite} to $k_a$ (since $pq$ is odd), while
+
+\[
+S(k_b) - S(k_a) = D(k_a \bmod 3, k_a \bmod q) - E(k_a \bmod 3, k_a \bmod p).
+\]
+
+If $k_a$ is odd, then $S(k_a) \le 0 \le S(k_b)$, giving $E(c, i) \le D(c, j)$; if $k_a$ is even, then $S(k_b) \le 0 \le S(k_a)$, giving $D(c, j) \le E(c, i)$, where $(c, i, j) = (k_a \bmod 3, k_a \bmod p, k_a \bmod q)$. In particular, any pair $(k_1, k_2)$ with $L < k_1, k_2 < 2pq$, $k_1$ odd, $k_2$ even, $k_1 \equiv k_2 \equiv c \pmod 3$, and $k_1 \equiv k_2 \pmod q$ yields the transitive edge
+
+\[
+E(c, k_1 \bmod p) \le D(c, k_1 \bmod q) \le E(c, k_2 \bmod p).
+\]
+
+\emph{Claim (collapse from constant $E$).} \emph{Whenever $L < pq$ and $E(c, i) = E(c, 0)$ for all $c \in \{0, 1, 2\}$ and all $0 \le i < p$, we have $f(k) = 0$ for all $0 \le k < 3pq$.}
+
+\emph{Proof of Claim.} Fix $0 \le j < q$. For $b \in \{0, 1, 2, 3, 4\}$ (all less than $p$ since $p \ge 5$), the five integers $k_a(b) := pq + j + b q$ satisfy $L < pq \le k_a(b) < 2pq$ and $k_a(b) \equiv j \pmod q$, and are pairwise incongruent modulo $6$ because $\gcd(q, 6) = 1$. Hence $\{k_a(b) \bmod 6 : 0 \le b < 5\}$ misses only one residue $r_* \in \mathbb{Z}/6\mathbb{Z}$. For each of the two residues $c \in \{0, 1, 2\} \setminus \{r_* \bmod 3\}$, both the even and the odd lift of $c$ to $\mathbb{Z}/6\mathbb{Z}$ occur among $\{k_a(b)\}$, giving $E(c, 0) \le D(c, j) \le E(c, 0)$ and thus $D(c, j) = E(c, 0)$. The zero-sum laws $\sum_{c = 0}^2 D(c, j) = 0 = \sum_{c = 0}^2 E(c, 0)$ then force $D(r_* \bmod 3, j) = E(r_* \bmod 3, 0)$ as well. Therefore $D(c, j) = E(c, i)$ for all $c, i, j$, meaning $S(m + pq) = S(m)$ for every $0 \le m < 2pq$. For any $0 \le r < pq$, we have $S(r) = S(r + pq) = S(r + 2pq)$, where $r + pq, r + 2pq > L$ have opposite parity, forcing $S(r) = 0$; hence $S(k) = 0$ and $f(k) = 0$ for every $0 \le k < 3pq$.
+
+It remains only to show that $E(c, i) = E(c, 0)$ for all $c \in \{0, 1, 2\}$ and $0 \le i < p$ in each subcase:
+
+\begin{itemize}[leftmargin=1.8em]
+
+\item \emph{General subcase $6p \le (p - 3) q$ (covering all $p = 5, q \ge 17$ since $30 \le 34$, and all $7 \le p < q$ since $q \ge 11$ implies $(p - 3) q \ge 11(p - 3) = 6p + (5p - 33) > 6p$).} Here $L = pq - 1$. Fix $c \in \{0, 1, 2\}$ and $0 \le i < p$. Since $\gcd(p, 6) = 1$, there is a unique $a \in \{0, \ldots, 6p - 1\}$ with $a \equiv i \pmod p$, $a$ even, and $a + pq \equiv c \pmod 3$. As $a < 6p \le (p - 3) q$, we have $a + 3q < pq$, so $k_1 := a + pq$ and $k_2 := a + 3q + pq$ both lie in $[pq, 2pq) \subseteq (L, 2pq)$, with $k_1$ odd, $k_2$ even, $k_1 \equiv k_2 \equiv c \pmod 3$, and $k_1 \equiv k_2 \pmod q$. The transitive edge gives $E(c, i) \le E(c, (i + 3q) \bmod p)$ for every $0 \le i < p$. Because $\gcd(3q, p) = 1$, the translation $i \mapsto (i + 3q) \bmod p$ is a single $p$-cycle on $\mathbb{Z}/p\mathbb{Z}$, forcing $E(c, i) = E(c, 0)$ for all $i < p$.
+
+\item \emph{Subcase $(p, q) = (5, 13)$, $L = 64$ ($n_0 = 390$, $2pq = 130$, $\delta = 2$).} Every pair $(k_1, k_2)$ below lies in $[65, 129]$, has $k_1$ odd, $k_2$ even, $k_1 \equiv k_2 \pmod 3$, and $k_1 \equiv k_2 \pmod{13}$ (since $|k_1 - k_2| = 39 = 3 \cdot 13$):
+
+\begin{itemize}[leftmargin=1.5em]
+
+\item For $c = 0$: $(105, 66), (111, 72), (117, 78), (123, 84), (129, 90)$ yield the $5$-cycle $E(0, 0) \le E(0, 1) \le E(0, 2) \le E(0, 3) \le E(0, 4) \le E(0, 0)$, so $E(0, \cdot)$ is constant.
+
+\item For $c = 2$: $(65, 104), (89, 128), (83, 122), (77, 116), (71, 110)$ yield the $5$-cycle $E(2, 0) \le E(2, 4) \le E(2, 3) \le E(2, 2) \le E(2, 1) \le E(2, 0)$, so $E(2, \cdot)$ is constant.
+
+\item By $E(1, i) = -E(0, i) - E(2, i)$, $E(1, \cdot)$ is also constant.
+
+\end{itemize}
+
+\item \emph{Subcase $(p, q) = (5, 11)$, $L = 54$ ($n_0 = 330$, $2pq = 110$, $\delta = 1$).} Every pair $(k_1, k_2)$ below lies in $[55, 109]$ with $|k_1 - k_2| = 33 = 3 \cdot 11$, $k_1$ odd, and $k_2$ even:
+
+\begin{itemize}[leftmargin=1.5em]
+
+\item For $c = 0$: $(105, 72), (57, 90), (75, 108), (93, 60)$ give $E(0, 0) = E(0, 2) = E(0, 3)$, while $(63, 96)$ and $(69, 102)$ give $E(0, 3) \le E(0, 1)$ and $E(0, 4) \le E(0, 2)$.
+
+\item For $c = 1$: $(55, 88), (103, 70), (73, 106), (91, 58), (61, 94), (109, 76)$ give $E(1, 0) = E(1, 3) = E(1, 1) = E(1, 4)$, while $(67, 100)$ gives $E(1, 2) \le E(1, 0)$.
+
+\item For $c = 2$: $(71, 104), (89, 56), (59, 92), (107, 74)$ give $E(2, 1) = E(2, 4) = E(2, 2)$, while $(95, 62)$ gives $E(2, 0) \le E(2, 2)$.
+
+\end{itemize}
+
+Observe that if $E(c, a) \le E(c, b)$ holds simultaneously for all $c \in \{0, 1, 2\}$, then $\sum_{c = 0}^2 (E(c, b) - E(c, a)) = 0$ forces $E(c, a) = E(c, b)$ for all $c \in \{0, 1, 2\}$. Applying this zero-sum lock successively to $(a, b) = (0, 1)$ (giving $E(0, 0) = E(0, 1)$ and $E(2, 0) = E(2, 1)$), then $(a, b) = (4, 1)$ (giving $E(0, 4) = E(0, 1)$, so $E(0, \cdot)$ is constant), and then $(a, b) = (2, 1)$ (giving $E(1, 2) = E(1, 1)$, so $E(1, \cdot)$ is constant) renders $E(0, \cdot)$, $E(1, \cdot)$, and $E(2, \cdot) = -E(0, \cdot) - E(1, \cdot)$ all constant.
+
+\item \emph{Subcase $(p, q) = (5, 7)$, $L = 27$ ($n_0 = 210$, $2pq = 70$, $\delta = 2$).} Here the extra seven indices $k_a \in \{28, 29, 30, 31, 32, 33, 34\}$ also satisfy $k_a > 27$. Every pair $(k_1, k_2)$ below lies in $[28, 69]$ with $|k_1 - k_2| = 21 = 3 \cdot 7$, $k_1$ odd, and $k_2$ even:
+
+\begin{itemize}[leftmargin=1.5em]
+
+\item For $c = 0$: $(45, 66), (51, 30), (57, 36), (63, 42), (33, 54), (69, 48)$ yield the monotone chain $E(0, 4) = E(0, 3) \le E(0, 2) \le E(0, 1) = E(0, 0)$.
+
+\item For $c = 1$: $(31, 52), (67, 46), (61, 40), (55, 34), (43, 64), (49, 28)$ yield the monotone chain $E(1, 1) = E(1, 2) \le E(1, 0) \le E(1, 4) = E(1, 3)$.
+
+\item For $c = 2$: $(65, 44), (29, 50), (35, 56), (41, 62), (47, 68), (53, 32)$ yield the monotone chain $E(2, 4) = E(2, 0) \le E(2, 1) \le E(2, 2) = E(2, 3)$.
+
+\end{itemize}
+
+Define the single nonnegative parameter $\nu := E(1, 3) - E(1, 0) \ge 0$. Subtracting $\sum_{c = 0}^2 E(c, 4) = 0$ from $\sum_{c = 0}^2 E(c, 3) = 0$ (using $E(0, 3) = E(0, 4)$ and $E(1, 3) = E(1, 4)$) gives $E(2, 3) = E(2, 4) = E(2, 0)$, which collapses the entire $c = 2$ chain to $E(2, i) = E(2, 0)$ for all $0 \le i < 5$. Then $\sum_{c = 0}^2 (E(c, 1) - E(c, 0)) = 0$ gives $E(1, 1) = E(1, 0)$ (hence $E(1, 2) = E(1, 0)$); $\sum_{c = 0}^2 (E(c, 2) - E(c, 0)) = 0$ gives $E(0, 2) = E(0, 0)$; and $\sum_{c = 0}^2 (E(c, 3) - E(c, 0)) = 0$ gives $E(0, 3) = E(0, 4) = E(0, 0) - \nu$. Finally, evaluate the one-sided odd inequality $E(k_a \bmod 3, k_a \bmod 5) \le D(k_a \bmod 3, 1)$ at the three odd indices $k_a \in \{57, 43, 29\} \subset [28, 69]$ (all congruent to $1$ modulo $7$):
+
+\[
+E(0, 0) = E(0, 2) \le D(0, 1), \qquad E(1, 0) + \nu = E(1, 3) \le D(1, 1), \qquad E(2, 0) = E(2, 4) \le D(2, 1).
+\]
+
+Adding these three inequalities yields
+
+\[
+\nu = \bigl(E(0, 0) + E(1, 0) + E(2, 0)\bigr) + \nu \le D(0, 1) + D(1, 1) + D(2, 1) = 0.
+\]
+
+Since $\nu \ge 0$, we conclude $\nu = 0$, so $E(c, i) = E(c, 0)$ for all $c \in \{0, 1, 2\}$ and $0 \le i < 5$. (When $L$ increases from $27$ to $28$, the sole lost index $k_a = 28$ breaks the edge $(49, 28)$, permitting $E(1, 4) = E(1, 3) + 1$ and creating the degree-of-freedom window realized by $E_{23}$ of span $105 + 28 = 133$.)
+
+\end{itemize}
+
+In all subcases the Claim forces $f \equiv 0$, contradicting Lemma~\ref{lem:fold}(3).
+
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dichotomy}]
+
+Note first that for any positive integer $n$, putting $n_0 := \prod_{p \in \mathrm{supp}(n)} p$ gives $n = d n_0$ with $d \ge 1$ and every prime dividing $d$ dividing $n_0$.
+
+\emph{(2) Sharp $(19/30) n$ span for $\mathrm{supp}(n) = \{2, 3, 5, 7\}$.} Here $n_0 = 2 \cdot 3 \cdot 5 \cdot 7 = 210$ and $n = 210 d$ ($d \ge 1$). For any nonempty odd vanishing subset $B \subseteq \{0, \ldots, n - 1\}$, Lemma~\ref{lem:decim}(3) produces a nonempty odd vanishing subset $B_0 \subseteq \{0, \ldots, 209\}$ with $\max B - \min B \ge d(\max B_0 - \min B_0) \ge 133 d$ by Proposition~\ref{prop:sqfree}(4), so $30(\max B - \min B) \ge 3990 d = 19(210 d) = 19 n$. Conversely, $B := \{d e : e \in E_{23}\} \subseteq \{0, \ldots, 210 d - 1\}$ has odd cardinality $23$, satisfies $\sum_{k \in B} \zeta_{210 d}^k = 0$ by Theorem~\ref{thm:disproof}(1), and has $\min B = 0$ and $\max B = 133 d$, achieving $30(\max B - \min B) = 3990 d = 19 n < 20 n$.
+
+\emph{(1) Complete $\omega(n) \le 4$ dichotomy.} If $\mathrm{supp}(n) = \{2, 3, 5, 7\}$, the set $B = \{d e : e \in E_{23}\}$ from (2) satisfies $3(\max B - \min B) = 399 d < 420 d = 2n$. Conversely, let $6 \mid n$ with $|\mathrm{supp}(n)| \le 4$, so $\{2, 3\} \subseteq \mathrm{supp}(n)$ and $R := \mathrm{supp}(n) \setminus \{2, 3\}$ consists of at most two primes $p \ge 5$. Thus either $\mathrm{supp}(n) = \{2, 3\}$ ($n_0 = 6$), or $\mathrm{supp}(n) = \{2, 3, p\}$ with $p \ge 5$ ($n_0 = 6p$), or $\mathrm{supp}(n) = \{2, 3, p, q\}$ with $5 \le p < q$ ($n_0 = 6pq$). Writing $n = d n_0$, whenever $\mathrm{supp}(n) \ne \{2, 3, 5, 7\}$ and $B \subseteq \{0, \ldots, n - 1\}$ is a nonempty odd vanishing subset, Lemma~\ref{lem:decim}(3) and parts (1), (2), or (3) of Proposition~\ref{prop:sqfree} give $\max B - \min B \ge d \cdot (2 n_0 / 3) = 2n / 3$, i.e. $3(\max B - \min B) \ge 2n$.
+
+\emph{(3) Consequence for the $n/3$ prefix barrier and minimality of $n = 210$.} Let $n > 0$ with $6 \mid n$, $\omega(n) \le 4$, and $\mathrm{supp}(n) \ne \{2, 3, 5, 7\}$, let $m \in \{2, \ldots, n - 2\}$ be odd, and suppose $A \in \mathcal{F}(n, m)$ contains $\{0, \ldots, n/3 - 1\}$. Then $B := \{0, \ldots, n - 1\} \setminus A$ is a nonempty vanishing subset of odd cardinality $n - m \ge 3$ (as $n$ is even and $m$ is odd) contained in $\{n/3, \ldots, n - 1\}$, so $\min B \ge n/3$, $\max B \le n - 1$, and $3(\max B - \min B) \le 3(2n/3 - 1) < 2n$, contradicting (1). Finally, if $0 < n < 210$ and $6 \mid n$, then $\omega(n) \le 3$ (hence $\mathrm{supp}(n) \ne \{2, 3, 5, 7\}$), because any four distinct prime divisors of $n$ would include $2, 3$ and two distinct primes $p, q \ge 5$, forcing $pq \ge 35$ and $n \ge 6pq \ge 210$. Thus no multiple $n < 210$ of $6$ admits an odd feasible set containing $\{0, \ldots, n/3 - 1\}$, whereas $A_{210} \in \mathcal{F}(210, 187)$ contains $\{0, \ldots, 75\} \supseteq \{0, \ldots, 69\}$.
+
+\end{proof}
+
+\section{Formal Verification and Numerical Summary}\label{sec:lean}
+
+Every definition, lemma, polynomial certificate, and theorem in Sections~\ref{sec:intro}--\ref{sec:dichotomy} is formalized and verified from first principles in Lean~4 with Mathlib in \texttt{Mathoverflow504554.lean}, importing only the basic trigonometric and cyclotomic-expansion modules of Mathlib (\texttt{Trigonometric.Basic} and the cyclotomic file \texttt{Cyclotomic.Expand}). All declarations compile under the default heartbeat limit without \texttt{sorry}, computational reflection, or custom axioms, and every exported theorem depends solely on the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. In the namespace \leandecl{Mathoverflow504554} (\texttt{\#L46}), all $14$ public definitions and all $44$ exported theorems correspond to the text as follows:
+\begin{itemize}[leftmargin=1.8em]
+\raggedright
+\item \emph{Problem setup and feasibility (Section~\ref{subsec:cand}):} \leandecl{zeta} (\texttt{\#L51}), \leandecl{IsFeasible} (\texttt{\#L56}), \leandecl{IndLexLe} (\texttt{\#L60}), \leandecl{IndLexLt} (\texttt{\#L65}), \leandecl{IsLexMax} (\texttt{\#L69}), \leandecl{evenCandidate} (\texttt{\#L74}), \leandecl{greedyPairStep} (\texttt{\#L79}), \leandecl{oddCandidate} (\texttt{\#L88}), order laws \leandecl{indLexLt\_irrefl} (\texttt{\#L243}), \leandecl{indLexLt\_trans} (\texttt{\#L248}), \leandecl{indLexLe\_not\_iff\_indLexLt} (\texttt{\#L260}), \leandecl{indLexLe\_total} (\texttt{\#L293}), \leandecl{indLexLe\_antisymm} (\texttt{\#L299}), feasibility theorems \leandecl{evenCandidate\_isFeasible} (\texttt{\#L314}) and \leandecl{oddCandidate\_isFeasible} (\texttt{\#L647}), and the universal $n/3$ prefix obstruction \leandecl{oddCandidate\_not\_range\_third\_subset} (\texttt{\#L720}).
+\item \emph{Four-term certificate and $210 \mid n$ disproof (Theorem~\ref{thm:disproof}, Section~\ref{subsec:cert}):} \leandecl{E23} (\texttt{\#L766}), \leandecl{card\_E23} (\texttt{\#L770}), \leandecl{zero\_mem\_E23} (\texttt{\#L775}), \leandecl{mem\_133\_E23} (\texttt{\#L779}), \leandecl{mem\_E23\_le} (\texttt{\#L783}), \leandecl{poly\_E23\_identity} (\texttt{\#L792}), \leandecl{sum\_E23\_zeta\_mul\_eq\_zero} (\texttt{\#L812}), \leandecl{counterexample210} (\texttt{\#L856}), \leandecl{counterexample210\_isFeasible} (\texttt{\#L860}), \leandecl{range\_76\_subset\_counterexample210} (\texttt{\#L881}), \leandecl{counterexample210\_strictly\_beats\_all} (\texttt{\#L897}), \leandecl{infinite\_family\_210\_dvd\_max\_prefix} (\texttt{\#L909}), and \leandecl{infinite\_family\_210\_dvd\_odd\_range} (\texttt{\#L972}).
+\item \emph{Continuous and discrete even optimality (Theorem~\ref{thm:even}, Section~\ref{sec:even}):} \leandecl{IsFracFeasible} (\texttt{\#L1105}), \leandecl{FracLexLe} (\texttt{\#L1111}), \leandecl{indVec} (\texttt{\#L1115}), \leandecl{evenCandidate\_unique\_frac\_lexMax} (\texttt{\#L1226}), and \leandecl{evenCandidate\_unique\_lexMax} (\texttt{\#L1507}).
+\item \emph{Three-regime structure, odd prefix ceiling, boundary cases, and half-circle barrier (Theorem~\ref{thm:odd}, Section~\ref{sec:odd}):} \leandecl{optTriangleIndex} (\texttt{\#L1527}), \leandecl{oddCandidate\_opt\_closed\_form} (\texttt{\#L1534}), \leandecl{oddCandidate\_opt\_leading\_ones} (\texttt{\#L1571}), \leandecl{oddCandidate\_unique\_best\_k} (\texttt{\#L1623}), the main disproof \leandecl{mathoverflow\_504554} (\texttt{\#L1804}), \leandecl{odd\_frac\_prefix\_ceiling} (\texttt{\#L1836}), \leandecl{odd\_prefix\_exact\_le\_two\_thirds} (\texttt{\#L2067}), \leandecl{oddCandidate\_unique\_lexMax\_three} (\texttt{\#L2212}), \leandecl{oddCandidate\_unique\_lexMax\_sub\_three} (\texttt{\#L2243}), and \leandecl{odd\_vanishing\_span\_gt\_half} (\texttt{\#L2319}).
+\item \emph{Complete $3$-smooth positive theorem (Theorem~\ref{thm:smooth}, Section~\ref{sec:smooth}):} \leandecl{threeSmooth\_vanishing\_iff\_cosets} (\texttt{\#L2487}), \leandecl{threeSmooth\_odd\_unique\_lexMax} (\texttt{\#L2852}), and \leandecl{threeSmooth\_unique\_lexMax} (\texttt{\#L3423}).
+\item \emph{Radical decimation, Lam--Leung signed fibers, and $\omega(n) \le 4$ dichotomy (Theorem~\ref{thm:dichotomy}, Section~\ref{sec:dichotomy}):} \leandecl{vanishing\_iff\_decimated\_fibers} (\texttt{\#L3472}), \leandecl{lam\_leung\_signed\_two\_primes} (\texttt{\#L4018}), \leandecl{lam\_leung\_signed\_three\_primes} (\texttt{\#L4182}), \leandecl{odd\_vanishing\_span\_ge\_two\_thirds\_six} (\texttt{\#L4432}), \leandecl{odd\_vanishing\_span\_ge\_two\_thirds\_two\_primes} (\texttt{\#L4480}), \leandecl{odd\_vanishing\_span\_ge\_two\_thirds\_three\_primes} (\texttt{\#L5034}), \leandecl{odd\_vanishing\_span\_ge\_133\_210} (\texttt{\#L5103}), \leandecl{odd\_vanishing\_min\_span\_rad\_210} (\texttt{\#L5192}), \leandecl{odd\_vanishing\_span\_dichotomy\_le\_four\_primes} (\texttt{\#L5244}), \leandecl{odd\_prefix\_third\_barrier\_of\_ne\_rad\_210} (\texttt{\#L5295}), and \leandecl{odd\_prefix\_third\_barrier\_lt\_210} (\texttt{\#L5326}).
+\end{itemize}
+
+Tables~\ref{tab:family} and~\ref{tab:span} record the quantitative parameters of the counterexample family $n = 210 d$ (Theorem~\ref{thm:disproof}) and the exact minimum odd vanishing span across all prime-factorization classes with $6 \mid n$ and $\omega(n) \le 4$ (Theorem~\ref{thm:dichotomy}).
+
+\begin{table}[ht]
+\centering
+\caption{Parameters of the counterexample family at $n = 210 d$ ($d = 1, \ldots, 5$): optimal candidate index $k^* = 35 d - 1$ at $m_{\mathrm{top}} = 210 d - 23$, leading-ones length $70 d - 1$ of $A^*(n, m_{\mathrm{top}})$ versus $76 d$ of $A_d^{\max}$ (gain $6 d + 1$), and the range of $35 d - 16$ consecutive odd failing cardinalities $m$.}\label{tab:family}
+\small
+\begin{tabular}{@{}rrrrrrrrr@{}}
+\toprule
+$d$ & $n = 210 d$ & $m_{\mathrm{top}}$ & $k^*$ & $A^*$ run & $A_d^{\max}$ run & Gain & Odd $m$ range & Count \\
+\midrule
+$1$ & $210$ & $187$ & $34$ & $69$ & $76$ & $7$ & $[151, 187]$ & $19$ \\
+$2$ & $420$ & $397$ & $69$ & $139$ & $152$ & $13$ & $[291, 397]$ & $54$ \\
+$3$ & $630$ & $607$ & $104$ & $209$ & $228$ & $19$ & $[431, 607]$ & $89$ \\
+$4$ & $840$ & $817$ & $139$ & $279$ & $304$ & $25$ & $[571, 817]$ & $124$ \\
+$5$ & $1050$ & $1027$ & $174$ & $349$ & $380$ & $31$ & $[711, 1027]$ & $159$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Exact minimum odd vanishing span $\min_B (\max B - \min B)$ across all positive multiples $n$ of $6$ with $\omega(n) \le 4$ ($a, b, c, e \ge 1$; $5 \le p < q$ primes).}\label{tab:span}
+\small
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Factorization of $n$ & $\mathrm{rad}(n)$ & $\omega(n)$ & Min.\ odd span & Least $n$ and span & Prefix $\ge n/3$ \\
+\midrule
+$2^a 3^b$ & $6$ & $2$ & $2n/3$ & $n = 6$, span $4$ & Impossible \\
+$2^a 3^b p^c$ ($p \ge 5$) & $6p$ & $3$ & $2n/3$ & $n = 30$, span $20$ & Impossible \\
+$2^a 3^b 5^c 7^e$ & $210$ & $4$ & $19n/30$ & $n = 210$, span $133$ & Attained \\
+$2^a 3^b 5^c 11^e$ & $330$ & $4$ & $2n/3$ & $n = 330$, span $220$ & Impossible \\
+$2^a 3^b 5^c 13^e$ & $390$ & $4$ & $2n/3$ & $n = 390$, span $260$ & Impossible \\
+$2^a 3^b 5^c q^e$ ($q \ge 17$) & $30q$ & $4$ & $2n/3$ & $n = 510$, span $340$ & Impossible \\
+$2^a 3^b p^c q^e$ ($7 \le p < q$) & $6pq$ & $4$ & $2n/3$ & $n = 462$, span $308$ & Impossible \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{Bos90}
+W.~Bosma, \emph{Canonical bases for cyclotomic fields}, Appl.\ Algebra Engrg.\ Comm.\ Comput.\ \textbf{1} (1990), no.~2, 125--134, \texttt{doi:10.1007/BF01810296}.
+
+\bibitem{CJ76}
+J.~H.~Conway and A.~J.~Jones, \emph{Trigonometric diophantine equations (On vanishing sums of roots of unity)}, Acta Arith.\ \textbf{30} (1976), no.~3, 229--240, \texttt{doi:10.4064/aa-30-3-229-240}.
+
+\bibitem{deB53}
+N.~G.~de~Bruijn, \emph{On the factorization of cyclic groups}, Indag.\ Math.\ \textbf{15} (Nederl.\ Akad.\ Wetensch.\ Proc.\ Ser.~A \textbf{56}) (1953), 370--377, \texttt{doi:10.1016/S1385-7258(53)50046-0}.
+
+\bibitem{Joh25}
+John\_zyj, \emph{Lexicographically maximal vanishing sums of $n$-th roots of unity}, MathOverflow question 504554, December~2, 2025, \url{https://mathoverflow.net/questions/504554}.
+
+\bibitem{LL00}
+T.~Y.~Lam and K.~H.~Leung, \emph{On vanishing sums of roots of unity}, J.~Algebra \textbf{224} (2000), no.~1, 91--109, \texttt{doi:10.1006/jabr.1999.8089}.
+
+\bibitem{Man65}
+H.~B.~Mann, \emph{On linear relations between roots of unity}, Mathematika \textbf{12} (1965), no.~2, 107--117, \texttt{doi:10.1112/S0025579300005210}.
+
+\bibitem{Mye86}
+G.~Myerson, \emph{How small can a sum of roots of unity be}, Amer.\ Math.\ Monthly \textbf{93} (1986), no.~6, 457--459, \texttt{doi:10.1080/00029890.1986.11971853}.
+
+\bibitem{PR98}
+B.~Poonen and M.~Rubinstein, \emph{The number of intersection points made by the diagonals of a regular polygon}, SIAM J.~Discrete Math.\ \textbf{11} (1998), no.~1, 135--156, \texttt{doi:10.1137/S0895480195281246}.
+
+\bibitem{Sch64}
+I.~J.~Schoenberg, \emph{A note on the cyclotomic polynomial}, Mathematika \textbf{11} (1964), no.~2, 131--136, \texttt{doi:10.1112/S0025579300004344}.
+
+\bibitem{Siv10}
+G.~Sivek, \emph{On vanishing sums of distinct roots of unity}, Integers \textbf{10} (2010), no.~3, Article A31, 365--368, \texttt{doi:10.1515/integ.2010.031}.
+
+\bibitem{Ste08}
+J.~P.~Steinberger, \emph{Minimal vanishing sums of roots of unity with large coefficients}, Proc.\ Lond.\ Math.\ Soc.\ (3) \textbf{97} (2008), no.~3, 689--717, \texttt{doi:10.1112/plms/pdn006}.
+
+\bibitem{Ste12}
+J.~P.~Steinberger, \emph{The lowest-degree polynomial with nonnegative coefficients divisible by the $n$-th cyclotomic polynomial}, Electron.\ J.~Combin.\ \textbf{19} (2012), no.~4, Paper~P1, \texttt{doi:10.37236/2755}.
+
+\end{thebibliography}
+
+\end{document}
